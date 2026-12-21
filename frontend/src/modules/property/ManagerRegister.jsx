@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../../lib/api";
 import "./ManagerRegister.css";
 
 function ManagerRegister() {
@@ -60,8 +60,8 @@ function ManagerRegister() {
                 description: formData.description
             };
 
-            await axios.post(
-                "http://localhost:8080/api/auth/register/manager",
+            await api.post(
+                "/auth/register/manager",
                 registrationData
             );
 
