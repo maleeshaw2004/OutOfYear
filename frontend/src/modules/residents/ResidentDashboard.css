@@ -1,1319 +1,153 @@
+/* Main Dashboard */
+
 .resident-dashboard {
     min-height: 100vh;
-    display: flex;
-    background: #f6f7fb;
-    color: #172033;
-    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6fb;
+    font-family: Arial, sans-serif;
+    color: #1e293b;
 }
 
-/* Sidebar */
+/* Header */
 
-.resident-sidebar {
-    width: 250px;
-    min-height: 100vh;
-    background: #171b2e;
+.resident-header {
+    background: #172554;
     color: white;
-    padding: 27px 17px 18px;
+    padding: 22px 50px;
     display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-}
-
-.resident-brand {
-    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 11px;
-    padding: 0 9px 39px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
 }
 
-.resident-brand-mark {
-    width: 39px;
-    height: 39px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    background: #6d63ed;
-    font-size: 21px;
-    font-weight: 800;
-}
-
-.resident-brand strong {
-    display: block;
+.resident-header h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: bold;
     letter-spacing: 2px;
-    font-size: 17px;
 }
 
-.resident-brand small {
-    display: block;
-    color: #9299b5;
-    font-size: 8px;
-    margin-top: 4px;
-}
-
-.resident-sidebar-label {
-    color: #78809e;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 0 12px 12px;
-}
-
-.resident-navigation {
-    display: flex;
-    flex-direction: column;
-}
-
-.resident-nav-item {
-    min-height: 45px;
-    padding: 0 12px;
-    margin-bottom: 7px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-radius: 9px;
-    color: #b9bfd2;
-    text-decoration: none;
-    font-size: 13px;
-    transition: 0.2s;
-}
-
-.resident-nav-item:hover,
-.resident-nav-item.active {
-    background: #34345a;
-    color: white;
-}
-
-.resident-nav-item span {
-    font-size: 16px;
-}
-
-.resident-tools-label {
-    margin-top: 28px;
-}
-
-.resident-nav-disabled {
-    min-height: 45px;
-    padding: 0 12px;
-    margin-bottom: 7px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border-radius: 9px;
-    color: #777f99;
-    font-size: 12px;
-    opacity: 0.75;
-}
-
-.resident-nav-disabled small {
-    margin-left: auto;
-    font-size: 8px;
-    color: #9299b5;
-}
-
-/* Profile and Logout */
-
-.resident-sidebar-bottom {
-    margin-top: auto;
-    padding-top: 17px;
-    border-top: 1px solid #30354b;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-
-.resident-profile-avatar {
-    width: 35px;
-    height: 35px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #e9e7ff;
-    color: #5b50cf;
-    font-weight: 700;
-    flex-shrink: 0;
-}
-
-.resident-profile-details {
-    flex: 1;
-    min-width: 0;
-}
-
-.resident-profile-details strong,
-.resident-profile-details small {
-    display: block;
-}
-
-.resident-profile-details strong {
-    font-size: 11px;
-}
-
-.resident-profile-details small {
-    color: #969db5;
-    font-size: 10px;
-    margin-top: 4px;
-}
-
-.resident-logout-button {
-    border: none;
-    background: transparent;
-    color: #c2c7d7;
-    cursor: pointer;
-    font-size: 12px;
-    padding: 8px 5px;
-}
-
-.resident-logout-button:hover {
-    color: #ffffff;
+.resident-header div {
+    font-size: 15px;
 }
 
 /* Main Content */
 
-.resident-main {
-    flex: 1;
-    min-width: 0;
+.resident-content {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 25px;
 }
 
-.resident-topbar {
-    min-height: 105px;
-    padding: 22px 45px;
-    background: white;
-    border-bottom: 1px solid #e9ebf2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.resident-breadcrumb {
-    color: #9299aa;
-    font-size: 12px;
-}
-
-.resident-topbar h2 {
-    margin-top: 7px;
-    font-size: 24px;
-    color: #202a43;
-}
-
-.resident-topbar-user {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #626a7b;
-    font-size: 13px;
-}
-
-.resident-online-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #20b98b;
-}
-
-.resident-page-content {
-    padding: 38px 45px;
-}
-
-/* Welcome Section */
-
-.resident-welcome-section {
-    margin-bottom: 32px;
-}
-
-.resident-eyebrow {
-    display: block;
-    color: #8175d9;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    margin-bottom: 10px;
-}
-
-.resident-welcome-section h1 {
-    font-size: 28px;
-    color: #202a43;
+.resident-content h1 {
+    font-size: 30px;
     margin-bottom: 8px;
+    color: #172554;
 }
 
-.resident-welcome-section p,
-.resident-section-header p {
-    color: #9299aa;
-    font-size: 14px;
-}
-
-/* Accommodation Section */
-
-.resident-accommodation-section {
-    background: white;
-    border: 1px solid #e9ebf2;
-    border-radius: 15px;
-    overflow: hidden;
-}
-
-.resident-section-header {
-    padding: 27px 29px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid #edf0f5;
-}
-
-.resident-section-header h2 {
-    font-size: 20px;
-    color: #263149;
-    margin-bottom: 8px;
-}
-
-.resident-property-count {
-    padding: 9px 15px;
-    border-radius: 20px;
-    background: #f0edff;
-    color: #6d63c8;
-    font-size: 11px;
-    font-weight: 700;
+.resident-subtitle {
+    color: #64748b;
+    margin-bottom: 30px;
+    font-size: 15px;
 }
 
 /* Property Cards */
 
 .resident-property-grid {
-    padding: 25px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 22px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
 }
 
 .resident-property-card {
-    padding: 24px;
-    border: 1px solid #e9ebf2;
-    border-radius: 13px;
-    background: #ffffff;
-    transition: 0.2s;
+    background: white;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .resident-property-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 22px rgba(30, 40, 70, 0.07);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
-.resident-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.resident-property-icon {
-    width: 43px;
-    height: 43px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: #f0edff;
-    color: #7569d6;
+.resident-property-card h2 {
+    color: #1d4ed8;
     font-size: 23px;
-}
-
-.resident-status {
-    padding: 7px 12px;
-    border-radius: 20px;
-    background: #e5f8ef;
-    color: #16875b;
-    font-size: 10px;
-    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 20px;
 }
 
 .resident-property-card h3 {
-    font-size: 19px;
-    color: #29344d;
-    margin-bottom: 10px;
-}
-
-.resident-property-address,
-.resident-property-city {
-    font-size: 13px;
-    color: #788196;
-    line-height: 1.7;
-}
-
-.resident-card-divider {
-    border-top: 1px solid #edf0f5;
-    margin: 21px 0;
-}
-
-.resident-property-card h4 {
-    color: #8175d9;
-    font-size: 10px;
-    letter-spacing: 1px;
-    margin-bottom: 17px;
-}
-
-.resident-unit-details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-.resident-unit-details div {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.resident-unit-details span {
-    color: #9299aa;
-    font-size: 11px;
-}
-
-.resident-unit-details strong {
-    color: #303a52;
-    font-size: 13px;
-}
-
-/* Messages */
-
-.resident-message {
-    padding: 30px;
-    color: #777f91;
-    font-size: 14px;
-}
-
-.resident-error {
-    margin: 25px;
-    padding: 15px;
-    border-radius: 9px;
-    background: #fff0f0;
-    color: #c34848;
-    font-size: 13px;
-}
-
-.resident-empty-state {
-    text-align: center;
-    padding: 55px 20px;
-}
-
-.resident-empty-icon {
-    font-size: 35px;
-    color: #8175d9;
+    color: #172554;
+    margin-top: 20px;
     margin-bottom: 15px;
 }
 
-.resident-empty-state h3 {
-    color: #303a52;
-    font-size: 17px;
-    margin-bottom: 8px;
+.resident-property-card p {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
 }
 
-.resident-empty-state p {
-    color: #9299aa;
-    font-size: 13px;
+.resident-property-card strong {
+    color: #334155;
 }
 
-/* Responsive */
-
-@media (max-width: 900px) {
-    .resident-sidebar {
-        width: 220px;
-    }
-
-    .resident-page-content {
-        padding: 28px 22px;
-    }
-
-    .resident-topbar {
-        padding: 20px 22px;
-    }
+.resident-property-card hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 20px 0;
 }
 
-@media (max-width: 620px) {
-    .resident-dashboard {
-        display: block;
-    }
+/* Application Status */
 
-    .resident-sidebar {
-        width: 100%;
-        min-height: auto;
-        padding: 17px;
-    }
+.resident-status {
+    display: inline-block;
+    background: #dcfce7;
+    color: #15803d;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 15px;
+}
 
-    .resident-brand {
-        padding-bottom: 18px;
-    }
+/* Error Message */
 
-    .resident-sidebar-label {
-        display: none;
-    }
+.resident-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 15px;
+    border-radius: 8px;
+}
 
-    .resident-navigation {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 5px;
-    }
+/* Responsive Design */
 
-    .resident-nav-item {
-        min-height: 38px;
-        margin: 0;
-        font-size: 11px;
-    }
+@media (max-width: 768px) {
 
-    .resident-nav-disabled {
-        display: none;
-    }
-
-    .resident-sidebar-bottom {
-        margin-top: 15px;
-    }
-
-    .resident-topbar {
-        min-height: 85px;
-        padding: 17px;
-    }
-
-    .resident-topbar h2 {
-        font-size: 19px;
-    }
-
-    .resident-topbar-user {
-        display: none;
-    }
-
-    .resident-page-content {
-        padding: 25px 15px;
-    }
-
-    .resident-welcome-section h1 {
-        font-size: 23px;
-    }
-
-    .resident-section-header {
-        padding: 20px;
+    .resident-header {
+        padding: 18px 20px;
+        flex-direction: column;
         gap: 12px;
         align-items: flex-start;
     }
 
-    .resident-section-header h2 {
-        font-size: 17px;
+    .resident-content {
+        margin: 25px auto;
+        padding: 0 15px;
+    }
+
+    .resident-content h1 {
+        font-size: 25px;
     }
 
     .resident-property-grid {
-        padding: 15px;
-        grid-template-columns: 1fr;
-    }
-}
-
-
-/* ======================================
-   MAINTENANCE TICKET BUTTON
-====================================== */
-
-.resident-welcome-section {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-}
-
-.create-ticket-button {
-    border: none;
-    background: #6d63ed;
-    color: white;
-    padding: 13px 21px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.create-ticket-button:hover {
-    background: #554bd0;
-    transform: translateY(-2px);
-}
-
-.create-ticket-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.ticket-success-message {
-    padding: 15px 20px;
-    margin-bottom: 22px;
-    border-radius: 10px;
-    background: #e5f8ef;
-    color: #16875b;
-    font-size: 13px;
-}
-
-/* ======================================
-   MAINTENANCE SECTION
-====================================== */
-
-.resident-maintenance-section {
-    background: white;
-    border: 1px solid #e9ebf2;
-    border-radius: 15px;
-    margin-top: 30px;
-    overflow: hidden;
-}
-
-.ticket-refresh-button {
-    background: #f0edff;
-    border: none;
-    color: #6d63c8;
-    padding: 10px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 700;
-}
-
-/* ======================================
-   TICKET MODAL
-====================================== */
-
-.ticket-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(20, 25, 45, 0.65);
-    z-index: 1000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    overflow-y: auto;
-}
-
-.ticket-modal {
-    background: white;
-    width: 100%;
-    max-width: 650px;
-    max-height: 92vh;
-    overflow-y: auto;
-    padding: 30px;
-    border-radius: 16px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-}
-
-.ticket-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 25px;
-}
-
-.ticket-modal-header h2 {
-    color: #263149;
-    font-size: 22px;
-    margin-bottom: 8px;
-}
-
-.ticket-modal-header p {
-    color: #9299aa;
-    font-size: 13px;
-}
-
-.ticket-close-button {
-    width: 35px;
-    height: 35px;
-    border: none;
-    border-radius: 50%;
-    background: #f1f2f7;
-    color: #525b70;
-    font-size: 24px;
-    cursor: pointer;
-}
-
-/* ======================================
-   TICKET FORM
-====================================== */
-
-.ticket-form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 19px;
-}
-
-.ticket-form-group label {
-    color: #303a52;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.ticket-form-group input,
-.ticket-form-group select,
-.ticket-form-group textarea {
-    width: 100%;
-    padding: 12px 13px;
-    border: 1px solid #dfe2eb;
-    border-radius: 8px;
-    outline: none;
-    font-family: inherit;
-    font-size: 13px;
-    color: #303a52;
-    background: white;
-}
-
-.ticket-form-group input:focus,
-.ticket-form-group select:focus,
-.ticket-form-group textarea:focus {
-    border-color: #8175d9;
-    box-shadow: 0 0 0 3px rgba(129, 117, 217, 0.1);
-}
-
-.ticket-form-group textarea {
-    resize: vertical;
-}
-
-.ticket-form-group small {
-    color: #9299aa;
-    font-size: 11px;
-}
-
-.ticket-form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-}
-
-.ticket-selected-property {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    background: #f5f3ff;
-    padding: 14px;
-    border-radius: 9px;
-    margin-bottom: 18px;
-    color: #5d55b6;
-    font-size: 12px;
-}
-
-.ticket-file-name {
-    color: #16875b;
-    font-size: 12px;
-}
-
-.ticket-form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 25px;
-}
-
-.ticket-cancel-button {
-    background: #f1f2f7;
-    color: #525b70;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 700;
-}
-
-/* ======================================
-   TICKET CARDS
-====================================== */
-
-.resident-ticket-list {
-    padding: 25px;
-    display: grid;
-    gap: 17px;
-}
-
-.resident-ticket-card {
-    padding: 22px;
-    border: 1px solid #e9ebf2;
-    border-radius: 12px;
-    transition: 0.2s;
-}
-
-.resident-ticket-card:hover {
-    box-shadow: 0 7px 20px rgba(30, 40, 70, 0.06);
-}
-
-.resident-ticket-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 15px;
-    margin-bottom: 15px;
-}
-
-.resident-ticket-id {
-    color: #8175d9;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1px;
-}
-
-.resident-ticket-top h3 {
-    color: #29344d;
-    font-size: 17px;
-    margin-top: 7px;
-}
-
-.ticket-status-badge {
-    padding: 7px 12px;
-    border-radius: 20px;
-    background: #fff2d8;
-    color: #b77b16;
-    font-size: 10px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-.ticket-status-badge.assigned {
-    background: #e8eaff;
-    color: #565fc2;
-}
-
-.ticket-status-badge.in_progress {
-    background: #e1f3ff;
-    color: #1682b5;
-}
-
-.ticket-status-badge.completed {
-    background: #e5f8ef;
-    color: #16875b;
-}
-
-.ticket-status-badge.cancelled {
-    background: #ffe8e8;
-    color: #c34848;
-}
-
-.resident-ticket-description {
-    color: #788196;
-    font-size: 13px;
-    line-height: 1.7;
-    margin-bottom: 16px;
-}
-
-.resident-ticket-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 20px;
-    padding: 13px 0;
-    border-top: 1px solid #edf0f5;
-    border-bottom: 1px solid #edf0f5;
-}
-
-.resident-ticket-meta span {
-    color: #788196;
-    font-size: 11px;
-}
-
-.resident-ticket-photo {
-    color: #16875b;
-    font-size: 12px;
-    margin-top: 12px;
-}
-
-.resident-ticket-date {
-    display: block;
-    color: #9299aa;
-    font-size: 10px;
-    margin-top: 14px;
-}
-
-/* ======================================
-   RESPONSIVE
-====================================== */
-
-@media (max-width: 700px) {
-
-    .resident-welcome-section {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .ticket-modal {
-        padding: 20px;
-    }
-
-    .ticket-form-row {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    .resident-ticket-top {
-        flex-direction: column;
-    }
-
-    .ticket-form-actions {
-        flex-direction: column-reverse;
-    }
-
-    .ticket-form-actions button {
-        width: 100%;
-    }
-}
-
-/* ======================================
-   RESIDENT MAINTENANCE STATUS TRACKING
-====================================== */
-
-.ticket-refresh-button {
-    transition: 0.2s;
-}
-
-.ticket-refresh-button:hover {
-    background: #dedaff;
-    transform: translateY(-1px);
-}
-
-.ticket-refresh-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.resident-ticket-tracking {
-    margin-top: 20px;
-    padding: 20px;
-    background: #fafaff;
-    border: 1px solid #ecebfa;
-    border-radius: 12px;
-}
-
-.resident-ticket-tracking h4 {
-    color: #303a52;
-    font-size: 14px;
-    margin-bottom: 15px;
-}
-
-.resident-current-status {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 9px;
-}
-
-.resident-current-status strong {
-    color: #5e56c7;
-    font-size: 13px;
-}
-
-.resident-status-indicator {
-    width: 10px;
-    height: 10px;
-    background: #8175d9;
-    border-radius: 50%;
-    box-shadow: 0 0 0 4px rgba(129, 117, 217, 0.12);
-}
-
-.resident-status-description {
-    color: #788196;
-    font-size: 12px;
-    line-height: 1.6;
-    margin-bottom: 16px;
-}
-
-.resident-technician-info {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    background: #eef2ff;
-    border-left: 3px solid #6d63ed;
-    padding: 12px 14px;
-    border-radius: 7px;
-    margin-bottom: 20px;
-}
-
-.resident-technician-info span {
-    color: #788196;
-    font-size: 11px;
-}
-
-.resident-technician-info strong {
-    color: #39458c;
-    font-size: 13px;
-}
-
-.resident-pending-info {
-    padding: 12px 14px;
-    background: #fff6e5;
-    color: #a66d12;
-    border-radius: 7px;
-    font-size: 12px;
-    margin-bottom: 20px;
-}
-
-.resident-cancelled-info {
-    padding: 12px 14px;
-    background: #ffecec;
-    color: #bd4444;
-    border-radius: 7px;
-    font-size: 12px;
-    margin-bottom: 20px;
-}
-
-/* Progress Timeline */
-
-.resident-ticket-timeline {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 20px;
-    position: relative;
-}
-
-.resident-timeline-step {
-    flex: 1;
-    min-width: 0;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-
-.resident-timeline-marker {
-    width: 29px;
-    height: 29px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #e5e7ef;
-    color: #9299aa;
-    font-size: 11px;
-    font-weight: 700;
-    margin-bottom: 9px;
-    z-index: 1;
-}
-
-.resident-timeline-step.completed .resident-timeline-marker {
-    background: #dff6eb;
-    color: #16875b;
-}
-
-.resident-timeline-step.current .resident-timeline-marker {
-    background: #6d63ed;
-    color: white;
-    box-shadow: 0 0 0 5px rgba(109, 99, 237, 0.12);
-}
-
-.resident-timeline-content strong {
-    display: block;
-    color: #9ba1b1;
-    font-size: 10px;
-    line-height: 1.4;
-    margin-bottom: 5px;
-}
-
-.resident-timeline-step.completed .resident-timeline-content strong {
-    color: #303a52;
-}
-
-.resident-timeline-step.current .resident-timeline-content strong {
-    color: #6259d4;
-}
-
-.resident-timeline-content small {
-    display: block;
-    color: #a0a6b5;
-    font-size: 9px;
-    line-height: 1.4;
-}
-
-/* Responsive Timeline */
-
-@media (max-width: 700px) {
-
-    .resident-ticket-tracking {
-        padding: 15px;
-    }
-
-    .resident-ticket-timeline {
-        flex-direction: column;
-        gap: 15px;
-        align-items: flex-start;
-    }
-
-    .resident-timeline-step {
-        flex-direction: row;
-        align-items: center;
-        text-align: left;
-        gap: 12px;
-        width: 100%;
-    }
-
-    .resident-timeline-marker {
-        flex-shrink: 0;
-        margin-bottom: 0;
-    }
-
-    .resident-timeline-content strong {
-        font-size: 11px;
-    }
-
-    .resident-timeline-content small {
-        font-size: 10px;
-    }
-
-}
-
-/* ======================================
-   RESIDENT SIDEBAR NAVIGATION
-====================================== */
-
-.resident-nav-item {
-    width: 100%;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    text-align: left;
-    font-family: inherit;
-}
-
-.resident-nav-item.active {
-    background: #34345a;
-    color: #ffffff;
-}
-
-.resident-nav-item:hover {
-    background: #34345a;
-    color: white;
-}
-
-/* ======================================
-   OVERVIEW DASHBOARD
-====================================== */
-
-.resident-overview-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 25px;
-}
-
-.resident-overview-card {
-    background: white;
-    border: 1px solid #e9ebf2;
-    border-radius: 13px;
-    padding: 22px;
-    transition: 0.2s;
-}
-
-.resident-overview-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(30, 40, 70, 0.07);
-}
-
-.resident-overview-icon {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    background: #f0edff;
-    color: #6d63c8;
-    font-size: 20px;
-    margin-bottom: 17px;
-}
-
-.resident-overview-card span {
-    color: #788196;
-    font-size: 12px;
-}
-
-.resident-overview-card h2 {
-    color: #263149;
-    font-size: 28px;
-    margin: 9px 0;
-}
-
-.resident-overview-card small {
-    color: #9299aa;
-    font-size: 11px;
-}
-
-/* ======================================
-   DASHBOARD PANEL
-====================================== */
-
-.resident-dashboard-panel {
-    background: white;
-    border: 1px solid #e9ebf2;
-    border-radius: 15px;
-    padding: 28px;
-    margin-bottom: 25px;
-}
-
-.resident-dashboard-panel > h2 {
-    color: #263149;
-    font-size: 19px;
-    margin-bottom: 8px;
-}
-
-.resident-dashboard-panel > p {
-    color: #9299aa;
-    font-size: 13px;
-}
-
-.resident-quick-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-    margin-top: 22px;
-}
-
-.resident-quick-actions button {
-    border: 1px solid #e9ebf2;
-    background: #fafaff;
-    color: #424b68;
-    padding: 18px;
-    border-radius: 10px;
-    cursor: pointer;
-    text-align: left;
-    font-size: 13px;
-    font-weight: 600;
-    transition: 0.2s;
-}
-
-.resident-quick-actions button:hover {
-    background: #f0edff;
-    border-color: #c9c2ff;
-    color: #6259d4;
-}
-
-/* ======================================
-   PAGE HEADING
-====================================== */
-
-.resident-page-heading {
-    margin-bottom: 25px;
-}
-
-.resident-page-heading h2 {
-    color: #263149;
-    font-size: 23px;
-    margin-bottom: 9px;
-}
-
-.resident-page-heading p {
-    color: #9299aa;
-    font-size: 13px;
-}
-
-/* ======================================
-   FEEDBACK AND NOTIFICATIONS
-====================================== */
-
-.resident-feature-empty {
-    padding: 55px 20px;
-    border: 1px dashed #dcddea;
-    border-radius: 13px;
-    text-align: center;
-    background: #fafaff;
-}
-
-.resident-feature-icon {
-    width: 60px;
-    height: 60px;
-    display: grid;
-    place-items: center;
-    margin: 0 auto 18px;
-    border-radius: 17px;
-    background: #f0edff;
-    color: #6d63c8;
-    font-size: 28px;
-}
-
-.resident-feature-empty h3 {
-    color: #303a52;
-    font-size: 17px;
-    margin-bottom: 10px;
-}
-
-.resident-feature-empty p {
-    max-width: 450px;
-    margin: 0 auto 17px;
-    color: #9299aa;
-    font-size: 13px;
-    line-height: 1.7;
-}
-
-.resident-feature-status {
-    display: inline-block;
-    padding: 8px 13px;
-    border-radius: 20px;
-    background: #fff3dc;
-    color: #a66d12;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.resident-notification-tabs {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 25px;
-}
-
-.resident-notification-tabs button {
-    border: 1px solid #e9ebf2;
-    background: white;
-    color: #788196;
-    padding: 10px 15px;
-    border-radius: 8px;
-    font-size: 11px;
-    cursor: pointer;
-}
-
-.resident-notification-tabs button.active {
-    background: #f0edff;
-    color: #6259d4;
-    border-color: #d8d2ff;
-}
-
-.resident-notification-tabs button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-/* ======================================
-   RESPONSIVE
-====================================== */
-
-@media (max-width: 1000px) {
-    .resident-overview-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 620px) {
-    .resident-overview-grid {
         grid-template-columns: 1fr;
     }
 
-    .resident-quick-actions {
-        grid-template-columns: 1fr;
+    .resident-property-card {
+        padding: 22px;
     }
-
-    .resident-dashboard-panel {
-        padding: 20px;
-    }
-
-    .resident-notification-tabs {
-        flex-wrap: wrap;
-    }
-}
-
-/* Fix sidebar navigation alignment */
-
-.resident-nav-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-align: left;
-}
-
-/* Keep all navigation icons in the same column */
-.resident-nav-item > span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    min-width: 20px;
-    flex-shrink: 0;
-    font-size: 16px;
-    line-height: 1;
 }
