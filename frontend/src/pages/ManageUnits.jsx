@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { useAuth } from "../context/AuthContext";
+import { Link, useNavigate } from "react-router-dom";
 
-import ManagerSidebar from "../components/layout/ManagerSidebar";
+import { useAuth } from "../context/AuthContext";
+import { LayoutDashboard, DoorOpen, UsersRound, RefreshCw } from "lucide-react";
+import brandMark from "../assets/brand-mark.png";
 
 import {
     addManagerUnit,
@@ -13,13 +15,14 @@ import {
     releaseManagerUnit
 } from "../modules/auth/services/managerService";
 
-import "./Dashboard.css";
 import "./ManageUnits.css";
 
 
 function ManageUnits() {
 
-    const { user } = useAuth();
+    const { user, logout } = useAuth();
+
+    const navigate = useNavigate();
 
     const [units, setUnits] = useState([]);
 
@@ -80,6 +83,19 @@ function ManageUnits() {
         loadUnits();
 
     }, [loadUnits]);
+
+
+    // ======================================
+    // LOGOUT
+    // ======================================
+
+    const handleLogout = () => {
+
+        logout();
+
+        navigate("/login", { replace: true });
+
+    };
 
 
     // ======================================
@@ -358,9 +374,80 @@ function ManageUnits() {
         <div className="manager-dashboard">
 
 
-            {/* SHARED MANAGER SIDEBAR */}
+            {/* SIDEBAR */}
 
-            <ManagerSidebar activePage="units" />
+            <aside className="manager-sidebar">
+
+                <div className="manager-brand">
+
+                    <img className="manager-brand-mark" src={brandMark} alt="Fixora brand mark" />
+
+                    <div>
+                        <strong>FIXORA</strong>
+                        <small>HOSTEL MANAGEMENT</small>
+                    </div>
+
+                </div>
+
+
+                <div className="manager-sidebar-label">
+                    WORKSPACE
+                </div>
+
+
+                <Link
+                    className="manager-nav-item"
+                    to="/dashboard"
+                >
+                    <LayoutDashboard size={18} /> Overview
+                </Link>
+
+
+                <Link
+                    className="manager-nav-item active"
+                    to="/manager/units"
+                >
+                    <DoorOpen size={18} /> Manage Units
+                </Link>
+
+
+                <Link
+                    className="manager-nav-item"
+                    to="/dashboard#applications"
+                >
+                    <UsersRound size={18} /> Resident Applications
+                </Link>
+
+
+                <div className="manager-sidebar-bottom">
+
+                    <div className="manager-profile-avatar">
+                        {(user?.firstName?.[0] || "M").toUpperCase()}
+                    </div>
+
+                    <div className="manager-profile-details">
+
+                        <strong>
+                            {user?.firstName || "Manager"}
+                        </strong>
+
+                        <small>
+                            Property Manager
+                        </small>
+
+                    </div>
+
+                    <button
+                        className="manager-logout-button"
+                        onClick={handleLogout}
+                    >
+                        Logout
+                    </button>
+
+                </div>
+
+            </aside>
+
 
 
             {/* MAIN CONTENT */}
@@ -422,7 +509,7 @@ function ManageUnits() {
                             onClick={loadUnits}
                             disabled={loading}
                         >
-                            ↻ {loading ? "Refreshing..." : "Refresh"}
+                            <RefreshCw size={17} /> {loading ? "Refreshing..." : "Refresh"}
                         </button>
 
                     </div>
@@ -762,3 +849,4 @@ function ManageUnits() {
 
 
 export default ManageUnits;
+
