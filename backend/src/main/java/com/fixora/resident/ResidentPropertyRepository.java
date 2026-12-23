@@ -1,9 +1,11 @@
+
 package com.fixora.resident;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ResidentPropertyRepository
@@ -36,4 +38,13 @@ public interface ResidentPropertyRepository
 
     // Check whether any application history exists for a unit
     boolean existsByUnitId(Long unitId);
+
+    // Find an approved property and unit belonging to a resident
+    Optional<ResidentProperty>
+    findByResidentIdAndPropertyIdAndUnitIdAndApplicationStatus(
+            Long residentId,
+            Long propertyId,
+            Long unitId,
+            String applicationStatus
+    );
 }

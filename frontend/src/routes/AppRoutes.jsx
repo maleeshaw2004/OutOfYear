@@ -11,6 +11,16 @@ import ResidentRegister from "../modules/residents/ResidentRegister";
 
 import ProtectedRoute from "./ProtectedRoute";
 
+import TechnicianDashboard from "../modules/technician/TechnicianDashboard";
+
+import ManagerTechnicians from "../pages/ManagerTechnicians";
+
+import TechnicianRegister from "../modules/technician/TechnicianRegister";
+
+import ManagerMaintenanceTickets
+    from "../pages/ManagerMaintenanceTickets";
+
+import TechnicianMaintenanceTickets from "../modules/technician/TechnicianMaintenanceTickets";
 
 function AppRoutes() {
 
@@ -31,6 +41,11 @@ function AppRoutes() {
             <Route
                 path="/register/resident"
                 element={<ResidentRegister />}
+            />
+
+             <Route
+                path="/register/technician"
+                element={<TechnicianRegister />}
             />
 
             {/* Manager Dashboard */}
@@ -55,6 +70,28 @@ function AppRoutes() {
                 }
             />
 
+            {/* Manager Technician Management */}
+
+            <Route
+                path="/manager/technicians"
+                element={
+                    <ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}>
+                       <ManagerTechnicians />
+                    </ProtectedRoute>
+                }
+            />
+
+            {/* Manager Maintenance Ticket Management */}
+
+            <Route
+                path="/manager/maintenance-tickets"
+                element={
+                   <ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}>
+                      <ManagerMaintenanceTickets />
+                   </ProtectedRoute>
+              }
+            />
+
             {/* Resident Dashboard */}
 
             <Route
@@ -74,6 +111,26 @@ function AppRoutes() {
             <Route
                 path="*"
                 element={<Navigate to="/login" replace />}
+            />
+
+            {/* Technician Dashboard */}
+
+            <Route
+                path="/technician/dashboard"
+                element={
+                   <ProtectedRoute allowedRoles={["TECHNICIAN"]}>
+                      <TechnicianDashboard />
+                   </ProtectedRoute>
+           }
+            />
+
+            <Route
+                path="/technician/maintenance-tickets"
+                element={
+                  <ProtectedRoute allowedRoles={["TECHNICIAN"]}>
+                     <TechnicianMaintenanceTickets />
+                  </ProtectedRoute>
+           }
             />
 
         </Routes>

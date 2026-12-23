@@ -1,0 +1,186 @@
+.technician-register-container {
+    min-height: 100vh;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f4f7fb;
+}
+
+.technician-register-card {
+    width: 100%;
+    max-width: 850px;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.technician-register-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.technician-register-header h1 {
+    margin: 0;
+    color: #2563eb;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.technician-register-header p {
+    margin: 10px 0 5px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.technician-register-header span {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.technician-register-card h3 {
+    margin: 30px 0 18px;
+    padding-bottom: 10px;
+    color: #1e293b;
+    font-size: 17px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.technician-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.technician-form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+}
+
+.technician-form-group label {
+    margin-bottom: 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.technician-form-group input,
+.technician-form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.technician-form-group input:focus,
+.technician-form-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.technician-file-group {
+    margin-top: 12px;
+}
+
+.technician-file-group input {
+    background: #f8fafc;
+}
+
+.technician-file-group small {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.selected-file {
+    margin-top: 8px;
+    color: #15803d;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.technician-register-error,
+.technician-register-success {
+    padding: 12px 15px;
+    margin: 18px 0;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.technician-register-error {
+    color: #b91c1c;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+.technician-register-success {
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+}
+
+.technician-register-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.technician-register-button:hover {
+    background: #1d4ed8;
+}
+
+.technician-register-button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.technician-register-footer {
+    margin-top: 25px;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.technician-register-footer a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.technician-register-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 650px) {
+
+    .technician-register-card {
+        padding: 25px 18px;
+    }
+
+    .technician-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .technician-register-container {
+        padding: 20px 12px;
+    }
+
+}

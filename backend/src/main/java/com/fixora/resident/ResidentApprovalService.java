@@ -37,14 +37,12 @@ public class ResidentApprovalService {
     public List<PendingResidentApplicationResponse> getPendingApplications(
             Long managerId) {
 
-        // 1. Find all properties managed by this manager
         List<ManagerProperty> managerProperties =
                 managerPropertyRepository.findByManagerId(managerId);
 
         List<PendingResidentApplicationResponse> responses =
                 new ArrayList<>();
 
-        // 2. Get pending applications for each property
         for (ManagerProperty managerProperty : managerProperties) {
 
             Long propertyId = managerProperty.getProperty().getId();
@@ -56,25 +54,37 @@ public class ResidentApprovalService {
                             "PENDING"
                     );
 
-            // 3. Convert applications into response DTOs
             for (ResidentProperty application : applications) {
 
                 User resident = application.getResident();
 
+                var unit = application.getUnit();
+                var floor = unit.getFloor();
+                var building = floor.getBuilding();
+
                 responses.add(
                     new PendingResidentApplicationResponse(
                         application.getId(),
+
                         resident.getId(),
                         resident.getFirstName(),
                         resident.getLastName(),
                         resident.getUsername(),
                         resident.getEmail(),
                         resident.getPhone(),
+
                         application.getProperty().getId(),
                         application.getProperty().getPropertyName(),
-                        application.getUnit().getId(),
-                        application.getUnit().getUnitNumber(),
-                        application.getApplicationStatus()
+
+                        unit.getId(),
+                        unit.getUnitNumber(),
+                        unit.getUnitType(),
+
+                        building.getBuildingName(),
+                        floor.getFloorName(),
+
+                        application.getApplicationStatus(),
+                        application.getCreatedAt()
                     )
                 );
             }
@@ -184,14 +194,17 @@ public class ResidentApprovalService {
                         "PENDING".equals(r.getApplicationStatus()));
 
         if (hasApprovedApplication) {
+
             resident.setAccountStatus("ACTIVE");
             resident.setIsActive(true);
 
         } else if (hasPendingApplication) {
+
             resident.setAccountStatus("PENDING");
             resident.setIsActive(false);
 
         } else {
+
             resident.setAccountStatus("REJECTED");
             resident.setIsActive(false);
         }

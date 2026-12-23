@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { Link, useNavigate } from "react-router-dom";
-
 import { useAuth } from "../context/AuthContext";
+
+import ManagerSidebar from "../components/layout/ManagerSidebar";
 
 import {
     addManagerUnit,
@@ -13,14 +13,13 @@ import {
     releaseManagerUnit
 } from "../modules/auth/services/managerService";
 
+import "./Dashboard.css";
 import "./ManageUnits.css";
 
 
 function ManageUnits() {
 
-    const { user, logout } = useAuth();
-
-    const navigate = useNavigate();
+    const { user } = useAuth();
 
     const [units, setUnits] = useState([]);
 
@@ -81,19 +80,6 @@ function ManageUnits() {
         loadUnits();
 
     }, [loadUnits]);
-
-
-    // ======================================
-    // LOGOUT
-    // ======================================
-
-    const handleLogout = () => {
-
-        logout();
-
-        navigate("/login", { replace: true });
-
-    };
 
 
     // ======================================
@@ -372,82 +358,9 @@ function ManageUnits() {
         <div className="manager-dashboard">
 
 
-            {/* SIDEBAR */}
+            {/* SHARED MANAGER SIDEBAR */}
 
-            <aside className="manager-sidebar">
-
-                <div className="manager-brand">
-
-                    <span className="manager-brand-mark">
-                        F
-                    </span>
-
-                    <div>
-                        <strong>FIXORA</strong>
-                        <small>HOSTEL MANAGEMENT</small>
-                    </div>
-
-                </div>
-
-
-                <div className="manager-sidebar-label">
-                    WORKSPACE
-                </div>
-
-
-                <Link
-                    className="manager-nav-item"
-                    to="/dashboard"
-                >
-                    ▦ Overview
-                </Link>
-
-
-                <Link
-                    className="manager-nav-item active"
-                    to="/manager/units"
-                >
-                    ▣ Manage Units
-                </Link>
-
-
-                <Link
-                    className="manager-nav-item"
-                    to="/dashboard#applications"
-                >
-                    ♧ Resident Applications
-                </Link>
-
-
-                <div className="manager-sidebar-bottom">
-
-                    <div className="manager-profile-avatar">
-                        {(user?.firstName?.[0] || "M").toUpperCase()}
-                    </div>
-
-                    <div className="manager-profile-details">
-
-                        <strong>
-                            {user?.firstName || "Manager"}
-                        </strong>
-
-                        <small>
-                            Property Manager
-                        </small>
-
-                    </div>
-
-                    <button
-                        className="manager-logout-button"
-                        onClick={handleLogout}
-                    >
-                        Logout
-                    </button>
-
-                </div>
-
-            </aside>
-
+            <ManagerSidebar activePage="units" />
 
 
             {/* MAIN CONTENT */}

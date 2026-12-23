@@ -88,10 +88,12 @@ public class SecurityConfig {
                     "/api/auth/login",
                     "/api/auth/register/manager",
                     "/api/auth/register/resident",
-
+                    "/api/auth/register/technician",
                     // Resident registration catalogue
                     "/api/public/properties",
                     "/api/public/properties/**"
+                    
+                    
 
                 ).permitAll()
 

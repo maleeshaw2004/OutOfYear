@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import ManagerSidebar from "../components/layout/ManagerSidebar";
 
 import {
     getPendingResidentApplications,
@@ -13,23 +13,16 @@ import "./Dashboard.css";
 
 function Dashboard() {
 
-    const { user, logout } = useAuth();
-
-    const navigate = useNavigate();
+    const { user } = useAuth();
 
     const [applications, setApplications] = useState([]);
-
     const [loading, setLoading] = useState(true);
-
     const [error, setError] = useState("");
-
     const [notice, setNotice] = useState("");
-
     const [processingId, setProcessingId] = useState(null);
 
 
     // Load pending applications
-
     const loadApplications = useCallback(async () => {
 
         setLoading(true);
@@ -64,19 +57,7 @@ function Dashboard() {
     }, [loadApplications]);
 
 
-    // Logout
-
-    const handleLogout = () => {
-
-        logout();
-
-        navigate("/login", { replace: true });
-
-    };
-
-
     // Approve / Reject
-
     const handleApplicationAction = async (applicationId, action) => {
 
         const actionLabel = action === "approve" ? "approve" : "reject";
@@ -90,9 +71,7 @@ function Dashboard() {
         }
 
         setProcessingId(applicationId);
-
         setError("");
-
         setNotice("");
 
         try {
@@ -130,97 +109,12 @@ function Dashboard() {
         <div className="manager-dashboard">
 
 
-            {/* SIDEBAR */}
+            {/* SHARED MANAGER SIDEBAR */}
 
-            <aside className="manager-sidebar">
-
-                <div className="manager-brand">
-
-                    <span className="manager-brand-mark">
-                        F
-                    </span>
-
-                    <div>
-                        <strong>FIXORA</strong>
-                        <small>HOSTEL MANAGEMENT</small>
-                    </div>
-
-                </div>
-
-
-                <div className="manager-sidebar-label">
-                    WORKSPACE
-                </div>
-
-
-                <a
-                    className="manager-nav-item active"
-                    href="#overview"
-                >
-                    ▦ Overview
-                </a>
-
-
-                {/* Manage Units Navigation */}
-
-                <Link
-                    className="manager-nav-item"
-                    to="/manager/units"
-                >
-                    ▣ Manage Units
-                </Link>
-
-
-                <a
-                    className="manager-nav-item"
-                    href="#applications"
-                >
-                    ♧ Resident Applications
-
-                    {applications.length > 0 && (
-
-                        <span className="manager-nav-count">
-                            {applications.length}
-                        </span>
-
-                    )}
-
-                </a>
-
-
-                {/* Profile */}
-
-                <div className="manager-sidebar-bottom">
-
-                    <div className="manager-profile-avatar">
-
-                        {(user?.firstName?.[0] || "M").toUpperCase()}
-
-                    </div>
-
-                    <div className="manager-profile-details">
-
-                        <strong>
-                            {user?.firstName || "Manager"}
-                        </strong>
-
-                        <small>
-                            Property Manager
-                        </small>
-
-                    </div>
-
-                    <button
-                        className="manager-logout-button"
-                        onClick={handleLogout}
-                    >
-                        Logout
-                    </button>
-
-                </div>
-
-            </aside>
-
+            <ManagerSidebar
+                activePage="overview"
+                pendingCount={applications.length}
+            />
 
 
             {/* MAIN CONTENT */}
@@ -265,7 +159,7 @@ function Dashboard() {
                 >
 
 
-                    {/* Welcome */}
+                    {/* WELCOME */}
 
                     <div className="manager-welcome">
 
@@ -409,6 +303,8 @@ function Dashboard() {
 
 
 
+                        {/* ERROR MESSAGE */}
+
                         {error && (
 
                             <div className="manager-alert error">
@@ -417,6 +313,9 @@ function Dashboard() {
 
                         )}
 
+
+
+                        {/* SUCCESS MESSAGE */}
 
                         {notice && (
 
@@ -428,7 +327,7 @@ function Dashboard() {
 
 
 
-                        {/* Loading */}
+                        {/* LOADING / EMPTY / APPLICATION TABLE */}
 
                         {loading ? (
 
@@ -457,8 +356,6 @@ function Dashboard() {
 
                         ) : (
 
-                            /* Application Table */
-
                             <div className="manager-table-wrap">
 
                                 <table className="manager-applications-table">
@@ -468,15 +365,10 @@ function Dashboard() {
                                         <tr>
 
                                             <th>RESIDENT</th>
-
                                             <th>CONTACT</th>
-
                                             <th>PROPERTY</th>
-
                                             <th>UNIT</th>
-
                                             <th>STATUS</th>
-
                                             <th>ACTIONS</th>
 
                                         </tr>

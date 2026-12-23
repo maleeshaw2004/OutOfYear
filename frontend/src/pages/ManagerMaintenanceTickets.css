@@ -1,0 +1,474 @@
+.manager-ticket-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.manager-ticket-welcome h2 {
+    color: #29344d;
+    font-size: 25px;
+    margin: 8px 0;
+}
+
+.manager-ticket-welcome p {
+    color: #8991a3;
+    font-size: 13px;
+}
+
+.manager-ticket-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.manager-ticket-stat-card {
+    background: white;
+    border: 1px solid #e9ebf2;
+    padding: 22px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.manager-ticket-stat-card span {
+    color: #8991a3;
+    font-size: 12px;
+}
+
+.manager-ticket-stat-card strong {
+    color: #333d57;
+    font-size: 27px;
+}
+
+.manager-ticket-panel {
+    background: white;
+    border: 1px solid #e9ebf2;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.manager-ticket-panel-heading {
+    padding: 25px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.manager-ticket-panel-heading h2 {
+    color: #29344d;
+    font-size: 19px;
+    margin: 7px 0;
+}
+
+.manager-ticket-panel-heading p {
+    color: #8991a3;
+    font-size: 12px;
+}
+
+.manager-ticket-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.manager-ticket-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+.manager-ticket-table th {
+    background: #f8f9fc;
+    color: #8991a3;
+    padding: 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.manager-ticket-table td {
+    padding: 18px 16px;
+    border-bottom: 1px solid #edf0f5;
+    color: #505b72;
+    font-size: 12px;
+}
+
+.manager-ticket-title {
+    display: block;
+    color: #9299aa;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.manager-ticket-priority,
+.manager-ticket-status {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.manager-ticket-priority.low {
+    background: #e5f8ef;
+    color: #16875b;
+}
+
+.manager-ticket-priority.medium {
+    background: #edf0ff;
+    color: #6269c4;
+}
+
+.manager-ticket-priority.high {
+    background: #fff2d8;
+    color: #b77b16;
+}
+
+.manager-ticket-priority.urgent {
+    background: #ffe6e6;
+    color: #c34848;
+}
+
+.manager-ticket-status.open {
+    background: #fff2d8;
+    color: #b77b16;
+}
+
+.manager-ticket-status.assigned {
+    background: #e8eaff;
+    color: #565fc2;
+}
+
+.manager-ticket-status.in_progress {
+    background: #e1f3ff;
+    color: #1682b5;
+}
+
+.manager-ticket-status.completed {
+    background: #e5f8ef;
+    color: #16875b;
+}
+
+.manager-view-ticket-button {
+    background: #f0edff;
+    color: #6d63c8;
+    border: none;
+    padding: 9px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.manager-view-ticket-button:hover {
+    background: #e5e0ff;
+}
+
+.manager-ticket-empty {
+    padding: 55px 20px;
+    text-align: center;
+    color: #9299aa;
+    font-size: 13px;
+}
+
+.manager-ticket-empty h3 {
+    color: #303a52;
+    margin: 12px 0;
+}
+
+.manager-ticket-empty div {
+    font-size: 35px;
+}
+
+/* Modal */
+
+.manager-ticket-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 25, 45, 0.65);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.manager-ticket-modal {
+    background: white;
+    width: 100%;
+    max-width: 650px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 15px;
+}
+
+.manager-ticket-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+}
+
+.manager-ticket-modal-header h2 {
+    color: #29344d;
+    margin-top: 8px;
+}
+
+.manager-ticket-close {
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 50%;
+    background: #f1f2f7;
+    color: #525b70;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.manager-ticket-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    padding: 18px;
+    background: #f8f9fc;
+    border-radius: 10px;
+}
+
+.manager-ticket-detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.manager-ticket-detail-row span {
+    color: #9299aa;
+    font-size: 11px;
+}
+
+.manager-ticket-detail-row strong {
+    color: #303a52;
+    font-size: 13px;
+}
+
+.manager-ticket-description {
+    margin-top: 22px;
+}
+
+.manager-ticket-description h3,
+.manager-ticket-assign-form h3,
+.manager-ticket-assigned-info h3 {
+    color: #303a52;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.manager-ticket-description p {
+    color: #788196;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.manager-ticket-photo-info {
+    margin-top: 18px;
+    padding: 15px;
+    background: #f0f9f5;
+    border-radius: 8px;
+    color: #16875b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.manager-ticket-photo-info p {
+    margin-top: 8px;
+    color: #788196;
+}
+
+.manager-ticket-assign-form {
+    border-top: 1px solid #edf0f5;
+    margin-top: 25px;
+    padding-top: 22px;
+}
+
+.manager-ticket-assign-form p {
+    color: #9299aa;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.manager-ticket-assign-form select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dfe2eb;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: #303a52;
+}
+
+.manager-ticket-assign-form button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #6d63ed;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.manager-ticket-assign-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.manager-no-technicians {
+    color: #c34848 !important;
+    margin-top: 12px;
+}
+
+.manager-ticket-assigned-info {
+    margin-top: 25px;
+    padding: 18px;
+    background: #f0f9f5;
+    border-radius: 10px;
+}
+
+.manager-ticket-assigned-info p {
+    color: #788196;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@media (max-width: 800px) {
+
+    .manager-ticket-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .manager-ticket-welcome {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .manager-ticket-details {
+        grid-template-columns: 1fr;
+    }
+
+    .manager-ticket-modal {
+        padding: 20px;
+    }
+
+}
+/* ======================================
+   MANAGER TICKET PHOTO PREVIEW
+====================================== */
+
+.manager-ticket-photo-info {
+    margin-top: 22px;
+    padding: 20px;
+    background: #f5f8ff;
+    border: 1px solid #e4e9f5;
+    border-radius: 12px;
+}
+
+.manager-ticket-photo-info h3 {
+    color: #303a52;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.manager-ticket-photo-preview {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid #e1e5ed;
+    background: white;
+    cursor: pointer;
+}
+
+.manager-ticket-photo-info p {
+    margin-top: 10px;
+    color: #788196;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+
+    .manager-ticket-photo-preview {
+        max-width: 100%;
+        max-height: 250px;
+    }
+
+}
+
+/* Technician Ticket Rejection Information */
+
+.manager-ticket-rejection-info {
+    margin-top: 22px;
+    padding: 20px;
+    background: #fff5f5;
+    border: 1px solid #f1cccc;
+    border-left: 5px solid #d95353;
+    border-radius: 10px;
+}
+
+.manager-ticket-rejection-info h3 {
+    color: #b83d3d;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.manager-ticket-rejection-info p {
+    color: #654747;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+.manager-ticket-rejection-info small {
+    color: #b05b5b;
+    font-size: 11px;
+}
+
+/* Technician Rejection Reason */
+
+.manager-ticket-rejection-info {
+    margin-top: 20px;
+    padding: 18px;
+    background: #fff5f3;
+    border: 1px solid #f3c7bd;
+    border-left: 4px solid #d9534f;
+    border-radius: 9px;
+}
+
+.manager-ticket-rejection-info h3 {
+    color: #bd3939;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.manager-ticket-rejection-info p {
+    color: #454545;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.manager-ticket-rejection-info small {
+    display: block;
+    margin-top: 10px;
+    color: #888;
+    font-size: 11px;
+    line-height: 1.5;
+}

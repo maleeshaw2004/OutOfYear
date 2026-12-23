@@ -1,3 +1,4 @@
+
 package com.fixora.property;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,4 +21,7 @@ public interface ManagerPropertyRepository
 
     // Check whether a property has at least one manager
     boolean existsByPropertyId(Long propertyId);
+
+    // Find managers assigned to a property
+    List<ManagerProperty> findByPropertyId(Long propertyId);
 }
