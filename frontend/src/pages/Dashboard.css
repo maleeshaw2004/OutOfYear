@@ -1,7 +1,4 @@
-
-/* ==========================================
-   MAIN DASHBOARD
-========================================== */
+/* MAIN DASHBOARD */
 
 .manager-dashboard {
     min-height: 100vh;
@@ -12,9 +9,7 @@
 }
 
 
-/* ==========================================
-   SIDEBAR
-========================================== */
+/* SIDEBAR */
 
 .manager-sidebar {
     width: 250px;
@@ -37,12 +32,9 @@
 .manager-brand-mark {
     width: 39px;
     height: 39px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    background: #6d63ed;
-    font-size: 21px;
-    font-weight: 800;
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .manager-brand strong {
@@ -78,11 +70,6 @@
     font-size: 13px;
 }
 
-.manager-nav-item:hover {
-    background: #252a43;
-    color: white;
-}
-
 .manager-nav-item.active {
     background: #34345a;
     color: white;
@@ -98,9 +85,7 @@
 }
 
 
-/* ==========================================
-   PROFILE
-========================================== */
+/* PROFILE */
 
 .manager-sidebar-bottom {
     margin-top: auto;
@@ -148,17 +133,10 @@
     background: transparent;
     color: #c2c7d7;
     cursor: pointer;
-    font-size: 12px;
-}
-
-.manager-logout-button:hover {
-    color: white;
 }
 
 
-/* ==========================================
-   MAIN AREA
-========================================== */
+/* MAIN AREA */
 
 .manager-main {
     flex: 1;
@@ -184,7 +162,6 @@
 .manager-topbar h1 {
     font-size: 21px;
     color: #1d2540;
-    margin: 0;
 }
 
 .manager-topbar-user {
@@ -203,9 +180,7 @@
 }
 
 
-/* ==========================================
-   CONTENT
-========================================== */
+/* CONTENT */
 
 .manager-page-content {
     max-width: 1500px;
@@ -248,19 +223,8 @@
     cursor: pointer;
 }
 
-.manager-refresh-button:hover {
-    background: #f5f4ff;
-}
 
-.manager-refresh-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
-
-/* ==========================================
-   STATISTICS
-========================================== */
+/* STATISTICS */
 
 .manager-stat-grid {
     display: grid;
@@ -287,7 +251,6 @@
     place-items: center;
     border-radius: 12px;
     font-size: 20px;
-    flex-shrink: 0;
 }
 
 .manager-stat-icon.purple {
@@ -325,9 +288,7 @@
 }
 
 
-/* ==========================================
-   APPLICATION PANEL
-========================================== */
+/* APPLICATION PANEL */
 
 .manager-panel {
     background: white;
@@ -362,13 +323,10 @@
     color: #c47b2d;
     font-size: 10px;
     font-weight: 700;
-    white-space: nowrap;
 }
 
 
-/* ==========================================
-   MESSAGES
-========================================== */
+/* MESSAGES */
 
 .manager-alert {
     margin: 15px 22px 0;
@@ -413,9 +371,7 @@
 }
 
 
-/* ==========================================
-   APPLICATION TABLE
-========================================== */
+/* APPLICATION TABLE */
 
 .manager-table-wrap {
     width: 100%;
@@ -444,10 +400,6 @@
     font-size: 11px;
 }
 
-.manager-applications-table tbody tr:hover {
-    background: #fcfcff;
-}
-
 .manager-resident-name {
     display: flex;
     align-items: center;
@@ -471,9 +423,7 @@
 }
 
 
-/* ==========================================
-   STATUS
-========================================== */
+/* STATUS */
 
 .manager-status-badge {
     padding: 5px 8px;
@@ -485,13 +435,10 @@
 }
 
 
-/* ==========================================
-   ACTION BUTTONS
-========================================== */
+/* ACTION BUTTONS */
 
 .manager-action-buttons {
     display: flex;
-    align-items: center;
     gap: 6px;
 }
 
@@ -502,7 +449,6 @@
     font-size: 10px;
     font-weight: 700;
     cursor: pointer;
-    white-space: nowrap;
 }
 
 .manager-approve-button {
@@ -510,17 +456,9 @@
     color: #188452;
 }
 
-.manager-approve-button:hover {
-    background: #d3f2e1;
-}
-
 .manager-reject-button {
     background: #fff0f0;
     color: #c34b4b;
-}
-
-.manager-reject-button:hover {
-    background: #ffe0e0;
 }
 
 .manager-action-buttons button:disabled {
@@ -529,236 +467,7 @@
 }
 
 
-/* ==========================================
-   VIEW DETAILS BUTTON
-========================================== */
-
-.manager-view-button {
-    background: #efedff;
-    color: #6259d6;
-    padding: 7px 9px;
-    border: none;
-    border-radius: 6px;
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.manager-view-button:hover {
-    background: #dedaff;
-}
-
-
-/* ==========================================
-   RESIDENT DETAILS MODAL
-========================================== */
-
-.resident-modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: rgba(20, 25, 45, 0.58);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    overflow-y: auto;
-}
-
-.resident-details-modal {
-    width: 100%;
-    max-width: 720px;
-    max-height: 90vh;
-    overflow-y: auto;
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-    animation: residentModalOpen 0.2s ease;
-}
-
-@keyframes residentModalOpen {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-
-/* ==========================================
-   MODAL HEADER
-========================================== */
-
-.resident-modal-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 25px 28px;
-    border-bottom: 1px solid #eef0f5;
-}
-
-.resident-modal-eyebrow {
-    color: #8178e8;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-}
-
-.resident-modal-header h2 {
-    margin-top: 8px;
-    color: #202842;
-    font-size: 21px;
-}
-
-.resident-modal-header p {
-    margin-top: 7px;
-    color: #8790a4;
-    font-size: 12px;
-}
-
-.resident-modal-close {
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: 8px;
-    background: #f1f2f7;
-    color: #596176;
-    font-size: 23px;
-    cursor: pointer;
-}
-
-.resident-modal-close:hover {
-    background: #e5e7ef;
-}
-
-
-/* ==========================================
-   MODAL PROFILE
-========================================== */
-
-.resident-modal-profile {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 20px 28px;
-    background: #fafaff;
-    border-bottom: 1px solid #eef0f5;
-}
-
-.resident-modal-avatar {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #e9e7ff;
-    color: #5b50cf;
-    font-size: 19px;
-    font-weight: 800;
-    flex-shrink: 0;
-}
-
-.resident-modal-profile h3 {
-    color: #303a52;
-    font-size: 15px;
-}
-
-.resident-modal-profile p {
-    color: #9299aa;
-    font-size: 11px;
-    margin-top: 5px;
-}
-
-.resident-modal-profile .manager-status-badge {
-    margin-left: auto;
-}
-
-
-/* ==========================================
-   DETAIL SECTIONS
-========================================== */
-
-.resident-detail-section {
-    padding: 22px 28px;
-    border-bottom: 1px solid #eef0f5;
-}
-
-.resident-detail-section h3 {
-    color: #303a52;
-    font-size: 13px;
-    margin-bottom: 17px;
-}
-
-.resident-detail-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 19px 25px;
-}
-
-.resident-detail-item {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    min-width: 0;
-}
-
-.resident-detail-item span {
-    color: #969caf;
-    font-size: 10px;
-    font-weight: 600;
-}
-
-.resident-detail-item strong {
-    color: #303a52;
-    font-size: 12px;
-    overflow-wrap: anywhere;
-}
-
-
-/* ==========================================
-   MODAL FOOTER
-========================================== */
-
-.resident-modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 9px;
-    padding: 19px 28px;
-}
-
-.resident-modal-footer button {
-    padding: 9px 15px;
-    border: none;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.resident-modal-close-button {
-    background: #eef0f5;
-    color: #596176;
-}
-
-.resident-modal-close-button:hover {
-    background: #e1e4ed;
-}
-
-.resident-modal-footer button:disabled {
-    opacity: 0.5;
-    cursor: wait;
-}
-
-
-/* ==========================================
-   RESPONSIVE DESIGN
-========================================== */
+/* RESPONSIVE */
 
 @media (max-width: 900px) {
 
@@ -827,238 +536,4 @@
         gap: 12px;
     }
 
-    .resident-modal-overlay {
-        padding: 10px;
-        align-items: flex-start;
-    }
-
-    .resident-details-modal {
-        max-height: 95vh;
-    }
-
-    .resident-modal-header,
-    .resident-detail-section {
-        padding: 19px;
-    }
-
-    .resident-modal-profile {
-        padding: 17px 19px;
-    }
-
-    .resident-detail-grid {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
-
-    .resident-modal-footer {
-        padding: 15px 19px;
-        flex-wrap: wrap;
-    }
-
-    .manager-action-buttons {
-        flex-wrap: wrap;
-    }
-
-}
-
-/* ==========================================
-   MANAGER DASHBOARD - UI ALIGNMENT FIX
-========================================== */
-
-.manager-dashboard {
-    width: 100%;
-    min-width: 100%;
-    min-height: 100vh;
-    box-sizing: border-box;
-    display: flex;
-    background: #f6f7fb;
-    overflow-x: hidden;
-}
-
-.manager-dashboard *,
-.manager-dashboard *::before,
-.manager-dashboard *::after {
-    box-sizing: border-box;
-}
-
-/* SIDEBAR */
-
-.manager-sidebar {
-    width: 250px;
-    min-width: 250px;
-    min-height: 100vh;
-    flex-shrink: 0;
-    padding: 27px 17px 18px;
-}
-
-/* NAVIGATION ALIGNMENT */
-
-.manager-nav-item {
-    width: 100%;
-    min-height: 45px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 12px;
-    margin-bottom: 7px;
-    border-radius: 9px;
-    text-align: left;
-    white-space: nowrap;
-    transition: background 0.2s ease;
-}
-
-.manager-nav-item:hover {
-    background: #252a43;
-    color: #ffffff;
-}
-
-.manager-nav-item.active {
-    background: #34345a;
-    color: #ffffff;
-}
-
-/* MAIN CONTENT */
-
-.manager-main {
-    flex: 1;
-    min-width: 0;
-    width: calc(100% - 250px);
-    background: #f6f7fb;
-}
-
-/* TOP HEADER */
-
-.manager-topbar {
-    width: 100%;
-    min-height: 88px;
-    padding: 18px 38px;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-/* PAGE CONTENT */
-
-.manager-page-content {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 32px 38px 50px;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 900px) {
-    .manager-sidebar {
-        width: 220px;
-        min-width: 220px;
-    }
-
-    .manager-main {
-        width: calc(100% - 220px);
-    }
-
-    .manager-page-content {
-        padding: 25px 20px;
-    }
-
-    .manager-topbar {
-        padding: 18px 20px;
-    }
-}
-
-@media (max-width: 620px) {
-    .manager-dashboard {
-        display: block;
-        width: 100%;
-    }
-
-    .manager-sidebar {
-        width: 100%;
-        min-width: 0;
-        min-height: auto;
-        padding: 15px;
-    }
-
-    .manager-main {
-        width: 100%;
-    }
-
-    .manager-page-content {
-        padding: 22px 13px;
-    }
-}
-
-/* ==========================================
-   SHARED MANAGER SIDEBAR
-========================================== */
-
-.manager-sidebar {
-    width: 250px;
-    min-width: 250px;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-}
-
-.manager-nav-item {
-    width: 100%;
-    min-height: 45px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 12px;
-    margin-bottom: 7px;
-    box-sizing: border-box;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.manager-nav-icon {
-    width: 20px;
-    min-width: 20px;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    flex-shrink: 0;
-}
-
-.manager-management-label {
-    margin-top: 12px;
-}
-
-.manager-nav-count {
-    margin-left: auto;
-    flex-shrink: 0;
-}
-
-.manager-sidebar-bottom {
-    margin-top: auto;
-}
-
-.manager-main {
-    flex: 1;
-    min-width: 0;
-}
-
-.manager-page-content {
-    width: 100%;
-    max-width: 1500px;
-    margin-left: auto;
-    margin-right: auto;
-    box-sizing: border-box;
-}
-
-@media (max-width: 700px) {
-    .manager-sidebar {
-        width: 220px;
-        min-width: 220px;
-    }
-
-    .manager-page-content {
-        padding-left: 18px;
-        padding-right: 18px;
-    }
 }

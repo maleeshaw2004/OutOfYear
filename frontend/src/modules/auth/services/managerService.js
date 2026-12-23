@@ -86,32 +86,3 @@ export const releaseManagerUnit = async (unitId) => {
 
     return response.data;
 };
-
-// ======================================
-// TECHNICIAN ASSIGNMENT APIs
-// ======================================
-
-export const getRegisteredTechnicians = async () => {
-    const response = await api.get("/manager/technicians");
-    return response.data;
-};
-
-export const assignTechnician = async (technicianId, propertyId) => {
-    const response = await api.post(
-        "/manager/technician-assignments",
-        {
-            technicianId,
-            propertyId
-        }
-    );
-
-    return response.data;
-};
-
-export const getTechnicianAssignments = async () => {
-    const response = await api.get(
-        "/manager/technician-assignments"
-    );
-
-    return response.data;
-};

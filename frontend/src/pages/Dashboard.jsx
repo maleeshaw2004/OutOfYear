@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import ManagerSidebar from "../components/layout/ManagerSidebar";
+import { LayoutDashboard, DoorOpen, UsersRound, RefreshCw, Check } from "lucide-react";
+import brandMark from "../assets/brand-mark.png";
 
 import {
     getPendingResidentApplications,
@@ -13,16 +15,23 @@ import "./Dashboard.css";
 
 function Dashboard() {
 
-    const { user } = useAuth();
+    const { user, logout } = useAuth();
+
+    const navigate = useNavigate();
 
     const [applications, setApplications] = useState([]);
+
     const [loading, setLoading] = useState(true);
+
     const [error, setError] = useState("");
+
     const [notice, setNotice] = useState("");
+
     const [processingId, setProcessingId] = useState(null);
 
 
     // Load pending applications
+
     const loadApplications = useCallback(async () => {
 
         setLoading(true);
@@ -57,7 +66,19 @@ function Dashboard() {
     }, [loadApplications]);
 
 
+    // Logout
+
+    const handleLogout = () => {
+
+        logout();
+
+        navigate("/login", { replace: true });
+
+    };
+
+
     // Approve / Reject
+
     const handleApplicationAction = async (applicationId, action) => {
 
         const actionLabel = action === "approve" ? "approve" : "reject";
@@ -71,7 +92,9 @@ function Dashboard() {
         }
 
         setProcessingId(applicationId);
+
         setError("");
+
         setNotice("");
 
         try {
@@ -109,12 +132,95 @@ function Dashboard() {
         <div className="manager-dashboard">
 
 
-            {/* SHARED MANAGER SIDEBAR */}
+            {/* SIDEBAR */}
 
-            <ManagerSidebar
-                activePage="overview"
-                pendingCount={applications.length}
-            />
+            <aside className="manager-sidebar">
+
+                <div className="manager-brand">
+
+                    <img className="manager-brand-mark" src={brandMark} alt="Fixora brand mark" />
+
+                    <div>
+                        <strong>FIXORA</strong>
+                        <small>HOSTEL MANAGEMENT</small>
+                    </div>
+
+                </div>
+
+
+                <div className="manager-sidebar-label">
+                    WORKSPACE
+                </div>
+
+
+                <a
+                    className="manager-nav-item active"
+                    href="#overview"
+                >
+                    <LayoutDashboard size={18} /> Overview
+                </a>
+
+
+                {/* Manage Units Navigation */}
+
+                <Link
+                    className="manager-nav-item"
+                    to="/manager/units"
+                >
+                    <DoorOpen size={18} /> Manage Units
+                </Link>
+
+
+                <a
+                    className="manager-nav-item"
+                    href="#applications"
+                >
+                    <UsersRound size={18} /> Resident Applications
+
+                    {applications.length > 0 && (
+
+                        <span className="manager-nav-count">
+                            {applications.length}
+                        </span>
+
+                    )}
+
+                </a>
+
+
+                {/* Profile */}
+
+                <div className="manager-sidebar-bottom">
+
+                    <div className="manager-profile-avatar">
+
+                        {(user?.firstName?.[0] || "M").toUpperCase()}
+
+                    </div>
+
+                    <div className="manager-profile-details">
+
+                        <strong>
+                            {user?.firstName || "Manager"}
+                        </strong>
+
+                        <small>
+                            Property Manager
+                        </small>
+
+                    </div>
+
+                    <button
+                        className="manager-logout-button"
+                        onClick={handleLogout}
+                    >
+                        Logout
+                    </button>
+
+                </div>
+
+            </aside>
+
 
 
             {/* MAIN CONTENT */}
@@ -159,7 +265,7 @@ function Dashboard() {
                 >
 
 
-                    {/* WELCOME */}
+                    {/* Welcome */}
 
                     <div className="manager-welcome">
 
@@ -185,7 +291,7 @@ function Dashboard() {
                             onClick={loadApplications}
                             disabled={loading}
                         >
-                            ↻ {loading ? "Refreshing..." : "Refresh"}
+                            <RefreshCw size={17} /> {loading ? "Refreshing..." : "Refresh"}
                         </button>
 
                     </div>
@@ -200,7 +306,7 @@ function Dashboard() {
                         <article className="manager-stat-card">
 
                             <div className="manager-stat-icon purple">
-                                ♧
+                                <UsersRound size={22} />
                             </div>
 
                             <div>
@@ -223,7 +329,7 @@ function Dashboard() {
                         <article className="manager-stat-card">
 
                             <div className="manager-stat-icon blue">
-                                ✓
+                                <Check size={22} />
                             </div>
 
                             <div>
@@ -303,8 +409,6 @@ function Dashboard() {
 
 
 
-                        {/* ERROR MESSAGE */}
-
                         {error && (
 
                             <div className="manager-alert error">
@@ -313,9 +417,6 @@ function Dashboard() {
 
                         )}
 
-
-
-                        {/* SUCCESS MESSAGE */}
 
                         {notice && (
 
@@ -327,7 +428,7 @@ function Dashboard() {
 
 
 
-                        {/* LOADING / EMPTY / APPLICATION TABLE */}
+                        {/* Loading */}
 
                         {loading ? (
 
@@ -340,7 +441,7 @@ function Dashboard() {
                             <div className="manager-empty-state">
 
                                 <div className="manager-empty-icon">
-                                    ✓
+                                    <Check size={22} />
                                 </div>
 
                                 <h3>
@@ -356,6 +457,8 @@ function Dashboard() {
 
                         ) : (
 
+                            /* Application Table */
+
                             <div className="manager-table-wrap">
 
                                 <table className="manager-applications-table">
@@ -365,10 +468,15 @@ function Dashboard() {
                                         <tr>
 
                                             <th>RESIDENT</th>
+
                                             <th>CONTACT</th>
+
                                             <th>PROPERTY</th>
+
                                             <th>UNIT</th>
+
                                             <th>STATUS</th>
+
                                             <th>ACTIONS</th>
 
                                         </tr>
@@ -506,3 +614,5 @@ function Dashboard() {
 
 
 export default Dashboard;
+
+
