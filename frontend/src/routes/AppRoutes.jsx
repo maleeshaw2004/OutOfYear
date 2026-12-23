@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "../pages/Login";
-import Dashboard from "../pages/Dashboard";
 import ManageUnits from "../pages/ManageUnits";
 
 import ResidentDashboard from "../modules/residents/ResidentDashboard";
@@ -10,17 +9,15 @@ import ManagerRegister from "../modules/property/ManagerRegister";
 import ResidentRegister from "../modules/residents/ResidentRegister";
 
 import ProtectedRoute from "./ProtectedRoute";
+import { ManagerLayout } from "../modules/manager/ManagerUI";
+import { ManagerDataProvider } from "../modules/manager/ManagerData";
+import { ManagerDashboard, TicketsPage, TicketDetailPage, AssignTicketPage } from "../modules/manager/TicketPages";
+import { ResidentsPage, AddResidentPage, TechniciansPage, AddTechnicianPage } from "../modules/manager/PeoplePages";
+import { AddBlockPage, EventsPage, AddEventPage } from "../modules/manager/OperationsPages";
+import { BuildingsPage, AssetsPage, AddAssetPage } from "../modules/manager/BetterOperations";
+import { CalendarPage, NotificationsPage } from "../modules/manager/WorkspacePages";
+import { ReportsPage, SettingsPage } from "../modules/manager/BetterWorkspace";
 
-import TechnicianDashboard from "../modules/technician/TechnicianDashboard";
-
-import ManagerTechnicians from "../pages/ManagerTechnicians";
-
-import TechnicianRegister from "../modules/technician/TechnicianRegister";
-
-import ManagerMaintenanceTickets
-    from "../pages/ManagerMaintenanceTickets";
-
-import TechnicianMaintenanceTickets from "../modules/technician/TechnicianMaintenanceTickets";
 
 function AppRoutes() {
 
@@ -43,21 +40,29 @@ function AppRoutes() {
                 element={<ResidentRegister />}
             />
 
-             <Route
-                path="/register/technician"
-                element={<TechnicianRegister />}
-            />
+            <Route element={<ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}><ManagerDataProvider><ManagerLayout /></ManagerDataProvider></ProtectedRoute>}>
+                <Route path="/dashboard" element={<ManagerDashboard />} />
+                <Route path="/manager/tickets" element={<TicketsPage />} />
+                <Route path="/manager/tickets/:id" element={<TicketDetailPage />} />
+                <Route path="/manager/tickets/:id/assign" element={<AssignTicketPage />} />
+                <Route path="/manager/residents" element={<ResidentsPage />} />
+                <Route path="/manager/residents/new" element={<AddResidentPage />} />
+                <Route path="/manager/technicians" element={<TechniciansPage />} />
+                <Route path="/manager/technicians/new" element={<AddTechnicianPage />} />
+                <Route path="/manager/buildings" element={<BuildingsPage />} />
+                <Route path="/manager/buildings/new" element={<AddBlockPage />} />
+                <Route path="/manager/assets" element={<AssetsPage />} />
+                <Route path="/manager/assets/new" element={<AddAssetPage />} />
+                <Route path="/manager/events" element={<EventsPage />} />
+                <Route path="/manager/events/new" element={<AddEventPage />} />
+                <Route path="/manager/calendar" element={<CalendarPage />} />
+                <Route path="/manager/reports" element={<ReportsPage />} />
+                <Route path="/manager/notifications" element={<NotificationsPage />} />
+                <Route path="/manager/settings" element={<SettingsPage />} />
+            </Route>
 
-            {/* Manager Dashboard */}
+            {/* Existing unit management remains available. */}
 
-            <Route
-                path="/dashboard"
-                element={
-                    <ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}>
-                        <Dashboard />
-                    </ProtectedRoute>
-                }
-            />
 
             {/* Manager Unit Management */}
 
@@ -68,28 +73,6 @@ function AppRoutes() {
                         <ManageUnits />
                     </ProtectedRoute>
                 }
-            />
-
-            {/* Manager Technician Management */}
-
-            <Route
-                path="/manager/technicians"
-                element={
-                    <ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}>
-                       <ManagerTechnicians />
-                    </ProtectedRoute>
-                }
-            />
-
-            {/* Manager Maintenance Ticket Management */}
-
-            <Route
-                path="/manager/maintenance-tickets"
-                element={
-                   <ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}>
-                      <ManagerMaintenanceTickets />
-                   </ProtectedRoute>
-              }
             />
 
             {/* Resident Dashboard */}
@@ -111,26 +94,6 @@ function AppRoutes() {
             <Route
                 path="*"
                 element={<Navigate to="/login" replace />}
-            />
-
-            {/* Technician Dashboard */}
-
-            <Route
-                path="/technician/dashboard"
-                element={
-                   <ProtectedRoute allowedRoles={["TECHNICIAN"]}>
-                      <TechnicianDashboard />
-                   </ProtectedRoute>
-           }
-            />
-
-            <Route
-                path="/technician/maintenance-tickets"
-                element={
-                  <ProtectedRoute allowedRoles={["TECHNICIAN"]}>
-                     <TechnicianMaintenanceTickets />
-                  </ProtectedRoute>
-           }
             />
 
         </Routes>
