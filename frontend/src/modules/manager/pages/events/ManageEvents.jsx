@@ -1,0 +1,11 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useManagerData } from "../../context/ManagerContext";
+import { Badge, Card, DataTable, FilterBar, Page, Stat } from "../../components/ManagerUI";
+import { Plus } from "lucide-react";
+
+export default function ManageEvents() {
+  const { data, update } = useManagerData(); const [search, setSearch] = useState(""); const [status, setStatus] = useState(""); const [type, setType] = useState("");
+  const events = data.events.filter(e => e.title.toLowerCase().includes(search.toLowerCase()) && (!status || e.status === status) && (!type || e.type === type));
+  return <Page title="Events" subtitle="Manage maintenance notices and apartment announcements"><div className="fx-stats"><Stat label="Total Events" value={data.events.length}/><Stat label="Active" value={data.events.filter(e => e.status === "Active").length}/><Stat label="Upcoming" value={data.events.filter(e => e.status === "Upcoming").length} tone="blue"/><Stat label="Completed" value={data.events.filter(e => e.status === "Completed").length} tone="gray"/></div><FilterBar search={search} onSearch={setSearch} placeholder="Search by event title..." filters={[{ label: "Status", value: status, onChange: setStatus, options: ["Active", "Upcoming", "Completed"] }, { label: "Event Types", value: type, onChange: setType, options: ["Water Cut", "Power Cut", "Maintenance", "Festival", "General"] }]} action={<Link className="fx-button" to="/manager/events/new"><Plus size={17}/> Create Event</Link>}/><Card title={`All Events (${events.length})`}><DataTable rows={events} columns={[{ key: "title", label: "Title", render: e => <div><strong>{e.title}</strong><small className="fx-block">{e.description}</small></div> }, { key: "type", label: "Event Type", render: e => <Badge tone="blue">{e.type}</Badge> }, { key: "area", label: "Affected Area" }, { key: "start", label: "Start", render: e => new Date(e.start).toLocaleString() }, { key: "end", label: "End", render: e => new Date(e.end).toLocaleString() }, { key: "status", label: "Status", render: e => <Badge>{e.status}</Badge> }, { key: "actions", label: "Actions", render: e => <button className="fx-text-link" onClick={() => update("events", items => items.map(item => item.id === e.id ? { ...item, status: "Completed" } : item))}>Complete</button> }]} /></Card></Page>;
+}
