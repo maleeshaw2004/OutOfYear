@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useManagerData } from "../../context/ManagerContext";
+import { Badge, Card, Page } from "../../components/ManagerUI";
+import { ArrowRight, Settings2, Ticket, Megaphone } from "lucide-react";
+
+export default function ManagerNotifications() {
+  const { data, update } = useManagerData(); const [tab, setTab] = useState("All"); const unread = data.notifications.filter(n => !n.read).length; const items = data.notifications.filter(n => tab === "All" || (tab === "Unread" ? !n.read : n.type === tab));
+  return <Page title="Notifications" subtitle="All your alerts and updates in one place" action={<button className="fx-button secondary" onClick={() => update("notifications", items => items.map(n => ({ ...n, read: true })))}>Mark all read</button>}><div className="fx-tabs">{["All", "Unread", "Tickets", "System", "Announcements"].map(value => <button key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}{value === "Unread" ? ` (${unread})` : ""}</button>)}</div><div className="fx-stack">{items.map(item => <Card key={item.id}><div className="fx-notification"><span className="fx-icon-box">{item.type === "Tickets" ? <Ticket size={26}/> : item.type === "System" ? <Settings2 size={26}/> : <Megaphone size={26}/>}</span><div><h2>{item.title} {!item.read && <span className="fx-unread-dot"/>}</h2><p>{item.body}</p><Badge tone="blue">{item.type}</Badge></div>{item.ticketId ? <Link className="fx-text-link" to={`/manager/tickets/${item.ticketId}`} onClick={() => update("notifications", items => items.map(n => n.id === item.id ? { ...n, read: true } : n))}>View <ArrowRight size={15}/></Link> : <button className="fx-text-link" onClick={() => update("notifications", items => items.map(n => n.id === item.id ? { ...n, read: true } : n))}>{item.read ? "Read" : "Mark read"}</button>}</div></Card>)}{!items.length && <Card><p className="fx-empty">No notifications here.</p></Card>}</div></Page>;
+}
