@@ -1,0 +1,59 @@
+import api from "../../../lib/api";
+
+// ======================================
+// MANAGER UNIT MANAGEMENT APIs
+// ======================================
+
+// Get manager units
+export const getManagerUnits = async () => {
+    const response = await api.get("/manager/units");
+
+    return response.data;
+};
+
+// Add unit
+export const addManagerUnit = async (unitData) => {
+    const response = await api.post(
+        "/manager/units",
+        unitData
+    );
+
+    return response.data;
+};
+
+// Update unit
+export const updateManagerUnit = async (unitId, unitData) => {
+    const response = await api.put(
+        `/manager/units/${unitId}`,
+        unitData
+    );
+
+    return response.data;
+};
+
+// Delete unit
+export const deleteManagerUnit = async (unitId) => {
+    const response = await api.delete(
+        `/manager/units/${unitId}`
+    );
+
+    return response.data;
+};
+
+// Hold unit
+export const holdManagerUnit = async (unitId) => {
+    const response = await api.patch(
+        `/manager/units/${unitId}/hold`
+    );
+
+    return response.data;
+};
+
+// Release unit
+export const releaseManagerUnit = async (unitId) => {
+    const response = await api.patch(
+        `/manager/units/${unitId}/release`
+    );
+
+    return response.data;
+};
