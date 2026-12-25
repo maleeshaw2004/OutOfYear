@@ -19,7 +19,7 @@ function ProtectedRoute({ children, allowedRoles }) {
         }
 
         if (user?.role === "PROPERTY_MANAGER") {
-            return <Navigate to="/dashboard" replace />;
+            return <Navigate to="/manager/dashboard" replace />;
         }
 
         return <Navigate to="/login" replace />;

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../lib/api";
-import "./ManagerRegister.css";
+import api from "../../../lib/api";
+import "../styles/ManagerRegister.css";
 
 function ManagerRegister() {
 

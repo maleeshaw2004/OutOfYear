@@ -41,7 +41,7 @@ function Login() {
 
             if (response.role === "PROPERTY_MANAGER") {
 
-                navigate("/dashboard");
+                navigate("/manager/dashboard");
 
             } else if (response.role === "RESIDENT") {
 
