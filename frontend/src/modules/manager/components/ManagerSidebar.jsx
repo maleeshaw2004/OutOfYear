@@ -5,7 +5,6 @@ import {
   LayoutDashboard, LogOut, Menu, Settings2, Ticket, UsersRound, Wrench, X,
 } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
-import { useManagerData } from "../context/ManagerContext";
 import brandMark from "../../../assets/brand-mark.png";
 import "../styles/ManagerSidebar.css";
 
@@ -29,12 +28,11 @@ const sections = [
   ] },
 ];
 
-export default function ManagerSidebar({ unreadCount }) {
+export default function ManagerSidebar({ unreadCount = 0 }) {
   const { user, logout } = useAuth();
-  const { data } = useManagerData();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const unread = unreadCount ?? data.notifications.filter(item => !item.read).length;
+  const unread = unreadCount;
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Manager";
   const initials = name.split(/\s+/).slice(0, 2).map(part => part[0].toUpperCase()).join("");
 
