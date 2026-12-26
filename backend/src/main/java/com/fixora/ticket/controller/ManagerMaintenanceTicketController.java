@@ -1,6 +1,6 @@
 package com.fixora.ticket.controller;
 
-import com.fixora.dto.TechnicianOptionResponse;
+import com.fixora.ticket.dto.AssignTicketRequest;
 import com.fixora.entity.User;
 
 import com.fixora.ticket.dto.AssignableTechnicianResponse;
@@ -14,7 +14,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/manager/maintenance-tickets")
@@ -60,16 +59,29 @@ public class ManagerMaintenanceTicketController {
     public MaintenanceTicketResponse assignTechnician(
             Authentication authentication,
             @PathVariable Long ticketId,
-            @RequestBody Map<String, Long> request) {
+            @RequestBody AssignTicketRequest request) {
 
         User manager = (User) authentication.getPrincipal();
-
-        Long technicianId = request.get("technicianId");
 
         return ticketService.assignTechnician(
                 manager,
                 ticketId,
-                technicianId
+                request
         );
+    }
+    @GetMapping("/{ticketId}")
+    public MaintenanceTicketResponse getTicket(Authentication auth, @PathVariable Long ticketId) {
+        return ticketService.getTicket((User) auth.getPrincipal(), ticketId);
+    }
+
+    @PatchMapping("/{ticketId}/close")
+    public MaintenanceTicketResponse closeTicket(Authentication auth, @PathVariable Long ticketId) {
+        return ticketService.closeTicket((User) auth.getPrincipal(), ticketId);
+    }
+
+    @DeleteMapping("/{ticketId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void archiveTicket(Authentication auth, @PathVariable Long ticketId) {
+        ticketService.archiveTicket((User) auth.getPrincipal(), ticketId);
     }
 }

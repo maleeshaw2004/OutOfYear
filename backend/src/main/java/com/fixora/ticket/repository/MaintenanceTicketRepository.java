@@ -15,9 +15,11 @@ public interface MaintenanceTicketRepository
 
     // Manager: Get own tickets
     List<MaintenanceTicket>
-    findByManagerIdOrderByCreatedAtDesc(Long managerId);
+    findByManagerIdAndArchivedAtIsNullOrderByCreatedAtDesc(Long managerId);
 
     // Technician: Get assigned tickets
     List<MaintenanceTicket>
     findByTechnicianIdOrderByCreatedAtDesc(Long technicianId);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    java.util.Optional<MaintenanceTicket> findByIdAndManagerIdAndArchivedAtIsNull(Long id, Long managerId);
 }

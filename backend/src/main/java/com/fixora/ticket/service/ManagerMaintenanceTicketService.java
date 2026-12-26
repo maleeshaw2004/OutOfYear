@@ -22,10 +22,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import com.fixora.property.ManagerPropertyRepository;
+import com.fixora.ticket.dto.AssignTicketRequest;
 
 @Service
 public class ManagerMaintenanceTicketService {
 
+    private final ManagerPropertyRepository managerProperties;
     private final MaintenanceTicketRepository ticketRepository;
 
     private final TechnicianAssignmentRepository assignmentRepository;
@@ -35,11 +41,13 @@ public class ManagerMaintenanceTicketService {
     private final MaintenanceNotificationRepository notificationRepository;
 
     public ManagerMaintenanceTicketService(
+            ManagerPropertyRepository managerProperties,
             MaintenanceTicketRepository ticketRepository,
             TechnicianAssignmentRepository assignmentRepository,
             TechnicianProfileRepository profileRepository,
             MaintenanceNotificationRepository notificationRepository) {
 
+        this.managerProperties = managerProperties;
         this.ticketRepository = ticketRepository;
         this.assignmentRepository = assignmentRepository;
         this.profileRepository = profileRepository;
@@ -57,9 +65,10 @@ public class ManagerMaintenanceTicketService {
         requireManager(manager);
 
         return ticketRepository
-                .findByManagerIdOrderByCreatedAtDesc(manager.getId())
+                .findByManagerIdAndArchivedAtIsNullOrderByCreatedAtDesc(manager.getId())
                 .stream()
-                .map(MaintenanceTicketResponse::new)
+                .filter(ticket -> managesProperty(manager, ticket))
+                .map(ticket -> new MaintenanceTicketResponse(ticket, true))
                 .toList();
     }
 
@@ -79,10 +88,10 @@ public class ManagerMaintenanceTicketService {
                 ticketId
         );
 
-        if (!"OPEN".equals(ticket.getTicketStatus())) {
+        if (!isOpenWork(ticket)) {
 
             throw new IllegalArgumentException(
-                    "Technicians can only be selected for OPEN tickets."
+                    "This ticket is closed."
             );
         }
 
@@ -95,6 +104,7 @@ public class ManagerMaintenanceTicketService {
                         );
 
         return assignments.stream()
+                .filter(assignment -> isAvailable(assignment.getTechnician()))
                 .map(assignment -> {
 
                     User technician = assignment.getTechnician();
@@ -129,23 +139,23 @@ public class ManagerMaintenanceTicketService {
     public MaintenanceTicketResponse assignTechnician(
             User manager,
             Long ticketId,
-            Long technicianId) {
+            AssignTicketRequest request) {
 
         requireManager(manager);
 
-        if (technicianId == null) {
+        validateAssignment(request);
+        Long technicianId = request.technicianId();
+
+        if (technicianId == null || technicianId <= 0) {
 
             throw new IllegalArgumentException(
                     "Technician ID is required."
             );
         }
 
-        MaintenanceTicket ticket = getManagerTicket(
-                manager,
-                ticketId
-        );
+        MaintenanceTicket ticket = lockManagerTicket(manager, ticketId);
 
-        if (!"OPEN".equals(ticket.getTicketStatus())) {
+        if (!isOpenWork(ticket)) {
 
             throw new IllegalArgumentException(
                     "This ticket is not available for assignment."
@@ -175,7 +185,14 @@ public class ManagerMaintenanceTicketService {
 
         User technician = selectedAssignment.getTechnician();
 
-        // Assign technician to ticket.
+        if (!isAvailable(technician)) {
+            throw new IllegalArgumentException("This technician is unavailable.");
+        }
+
+        ticket.setDueDate(request.dueDate());
+        ticket.setPriority(request.priority());
+        ticket.setEstimatedMinutes(request.estimatedMinutes());
+        ticket.setAssignmentNote(request.note() == null ? null : request.note().trim());
 
         ticket.setTechnician(technician);
 
@@ -211,7 +228,7 @@ public class ManagerMaintenanceTicketService {
 
         notificationRepository.save(notification);
 
-        return new MaintenanceTicketResponse(savedTicket);
+        return new MaintenanceTicketResponse(savedTicket, true);
     }
 
     // -----------------------------------------
@@ -230,10 +247,11 @@ public class ManagerMaintenanceTicketService {
                                 )
                         );
 
-        if (!ticket.getManager().getId().equals(manager.getId())) {
+        if (ticket.getArchivedAt() != null || !ticket.getManager().getId().equals(manager.getId())
+                || !managesProperty(manager, ticket)) {
 
             throw new IllegalArgumentException(
-                    "You are not authorized to access this ticket."
+                    "Maintenance ticket not found."
             );
         }
 
@@ -251,11 +269,69 @@ public class ManagerMaintenanceTicketService {
                 .map(Role::getRoleName)
                 .anyMatch("PROPERTY_MANAGER"::equals);
 
-        if (!hasRole) {
+        if (!hasRole || !manager.isActive() || !"ACTIVE".equals(manager.getAccountStatus())) {
 
             throw new IllegalArgumentException(
                     "Only property managers can manage maintenance tickets."
             );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public MaintenanceTicketResponse getTicket(User manager, Long id) {
+        requireManager(manager);
+        return new MaintenanceTicketResponse(getManagerTicket(manager, id), true);
+    }
+
+    @Transactional
+    public MaintenanceTicketResponse closeTicket(User manager, Long id) {
+        MaintenanceTicket ticket = lockManagerTicket(manager, id);
+        if (!isOpenWork(ticket)) throw new IllegalArgumentException("This ticket is already closed.");
+        ticket.setTicketStatus("CANCELLED");
+        return new MaintenanceTicketResponse(ticket, true);
+    }
+
+    @Transactional
+    public void archiveTicket(User manager, Long id) {
+        MaintenanceTicket ticket = lockManagerTicket(manager, id);
+        if (isOpenWork(ticket)) ticket.setTicketStatus("CANCELLED");
+        ticket.setArchivedAt(Instant.now());
+    }
+
+    private MaintenanceTicket lockManagerTicket(User manager, Long id) {
+        requireManager(manager);
+        MaintenanceTicket ticket = ticketRepository.findByIdAndManagerIdAndArchivedAtIsNull(id, manager.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Maintenance ticket not found."));
+        if (!managesProperty(manager, ticket)) throw new IllegalArgumentException("Maintenance ticket not found.");
+        return ticket;
+    }
+
+    private boolean managesProperty(User manager, MaintenanceTicket ticket) {
+        return managerProperties.existsByManagerIdAndPropertyId(manager.getId(), ticket.getProperty().getId());
+    }
+
+    private boolean isOpenWork(MaintenanceTicket ticket) {
+        return List.of("OPEN", "ASSIGNED", "IN_PROGRESS").contains(ticket.getTicketStatus());
+    }
+
+    private boolean isAvailable(User technician) {
+        return technician.isActive() && "ACTIVE".equals(technician.getAccountStatus())
+                && profileRepository.findByUserId(technician.getId()).map(TechnicianProfile::isAvailable).orElse(false);
+    }
+
+    private void validateAssignment(AssignTicketRequest request) {
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Colombo"));
+        if (request.dueDate() == null || request.dueDate().isBefore(today)) {
+            throw new IllegalArgumentException("Due date must be today or later in Sri Lanka.");
+        }
+        if (request.priority() == null || !List.of("LOW", "MEDIUM", "HIGH", "URGENT").contains(request.priority())) {
+            throw new IllegalArgumentException("Choose a valid priority.");
+        }
+        if (request.estimatedMinutes() == null || !List.of(60, 120, 240, 1440, 2880).contains(request.estimatedMinutes())) {
+            throw new IllegalArgumentException("Choose a valid estimated duration.");
+        }
+        if (request.note() != null && request.note().length() > 1000) {
+            throw new IllegalArgumentException("Assignment notes must be 1,000 characters or less.");
         }
     }
 }
