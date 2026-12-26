@@ -19,6 +19,7 @@ import com.fixora.ticket.repository.MaintenanceNotificationRepository;
 import com.fixora.ticket.repository.MaintenanceTicketRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -31,6 +32,7 @@ import com.fixora.ticket.dto.AssignTicketRequest;
 @Service
 public class ManagerMaintenanceTicketService {
 
+    private final JdbcTemplate jdbc;
     private final ManagerPropertyRepository managerProperties;
     private final MaintenanceTicketRepository ticketRepository;
 
@@ -41,12 +43,14 @@ public class ManagerMaintenanceTicketService {
     private final MaintenanceNotificationRepository notificationRepository;
 
     public ManagerMaintenanceTicketService(
+            JdbcTemplate jdbc,
             ManagerPropertyRepository managerProperties,
             MaintenanceTicketRepository ticketRepository,
             TechnicianAssignmentRepository assignmentRepository,
             TechnicianProfileRepository profileRepository,
             MaintenanceNotificationRepository notificationRepository) {
 
+        this.jdbc = jdbc;
         this.managerProperties = managerProperties;
         this.ticketRepository = ticketRepository;
         this.assignmentRepository = assignmentRepository;
@@ -193,6 +197,8 @@ public class ManagerMaintenanceTicketService {
         ticket.setPriority(request.priority());
         ticket.setEstimatedMinutes(request.estimatedMinutes());
         ticket.setAssignmentNote(request.note() == null ? null : request.note().trim());
+        // Reassigning a ticket releases its earlier worklist reservation.
+        jdbc.update("UPDATE technician_time_slots SET ticket_id = NULL WHERE ticket_id = ?", ticketId);
 
         ticket.setTechnician(technician);
 
