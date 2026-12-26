@@ -63,7 +63,17 @@ export default function ManagerReports() {
 
 function Report({ report }) {
   const { items, loading, error, refresh } = useManagerList(report.load, "Could not load this report.");
-  const rows = items.map(item => {
+  const [property, setProperty] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const isTicketReport = report.key === "tickets";
+  const properties = new Map(isTicketReport ? items.map(ticket => [ticket.propertyId, ticket.propertyName]) : []);
+  const invalidRange = Boolean(from && to && from > to);
+  const matchingItems = items.filter(ticket => !isTicketReport || (!invalidRange
+    && (!property || String(ticket.propertyId) === property)
+    && (!from || (ticket.due && ticket.due >= from))
+    && (!to || (ticket.due && ticket.due <= to))));
+  const rows = matchingItems.map(item => {
     const row = report.row(item);
     return { ...row, displayId: row.id, id: row.key };
   });
@@ -89,6 +99,17 @@ function Report({ report }) {
   if (error) return <Card><p role="alert">{error} <button type="button" onClick={refresh}>Retry</button></p></Card>;
 
   return <>
+    {isTicketReport && <Card title="Filter repair tickets">
+      <div className="fx-detail-grid">
+        <label>Property <select value={property} onChange={event => setProperty(event.target.value)}>
+          <option value="">All properties</option>
+          {[...properties].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select></label>
+        <label>Due from <input type="date" value={from} onChange={event => setFrom(event.target.value)} /></label>
+        <label>Due through <input type="date" value={to} onChange={event => setTo(event.target.value)} /></label>
+      </div>
+      {invalidRange && <p role="alert">The end date must be on or after the start date.</p>}
+    </Card>}
     <Card title={report.title + " overview"}
       action={<Action onClick={exportCsv} icon={Download} disabled={!rows.length}>Download CSV</Action>}>
       <div className="fx-stats fx-stats-inner">
@@ -103,7 +124,7 @@ function Report({ report }) {
     </Card>
     <Card title={report.title + " preview"}>
       <DataTable rows={rows.slice(0, 6)} columns={columns.map(column => column.key === "id"
-        ? { ...column, render: row => row.displayId } : column)} empty="No records for this report yet." />
+        ? { ...column, render: row => row.displayId } : column)} empty={isTicketReport ? "No tickets match these filters." : "No records for this report yet."} />
       {rows.length > 6 && <p className="fx-muted">Showing 6 of {rows.length}. Download the CSV for the full list.</p>}
     </Card>
   </>;
