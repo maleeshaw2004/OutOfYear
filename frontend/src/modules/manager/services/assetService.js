@@ -1,0 +1,19 @@
+import api from "../../../lib/api";
+
+export async function listAssets() {
+  const { data } = await api.get("/manager/assets");
+  return data;
+}
+
+export async function listAssetBuildings() {
+  const { data } = await api.get("/manager/assets/buildings");
+  return data;
+}
+
+export function createAsset(asset) {
+  return api.post("/manager/assets", asset);
+}
+
+export function saveAssetPhoto(id, photo) {
+  return api.patch("/manager/assets/" + id + "/photo", { photo });
+}
