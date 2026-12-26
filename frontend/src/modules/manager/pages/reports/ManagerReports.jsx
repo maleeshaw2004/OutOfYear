@@ -1,37 +1,110 @@
 import { useState } from "react";
-import { Boxes, Download, FileChartColumn, Ticket, UsersRound, Wrench } from "lucide-react";
-import { useManagerData } from "../../context/ManagerContext";
-import { Action, Badge, Card, HelpPanel, Page, Stat } from "../../components/ManagerUI";
+import { Boxes, Download, Ticket, UsersRound, Wrench } from "lucide-react";
+import { Action, Badge, Card, DataTable, Page, Stat } from "../../components/ManagerUI";
+import { useManagerList } from "../../hooks/useManagerList";
+import { listAssets } from "../../services/assetService";
+import { listResidents } from "../../services/residentDirectoryService";
+import { listTechnicians } from "../../services/technicianDirectoryService";
+import { listTickets } from "../../services/ticketService";
 
-const reportOptions = [
-  { key: "tickets", title: "Repair tickets", description: "What needs fixing and what is complete", icon: Ticket },
-  { key: "technicians", title: "Technicians", description: "Who is available and who has work", icon: Wrench },
-  { key: "residents", title: "Residents", description: "People and their room assignments", icon: UsersRound },
-  { key: "assets", title: "Equipment", description: "Asset condition and warranty", icon: Boxes },
+const reports = [
+  { key: "tickets", title: "Repair tickets", description: "Status and location of maintenance work", icon: Ticket,
+    load: listTickets, row: ticket => ({
+      key: ticket.id, id: "#" + ticket.id, name: ticket.title, detail: ticket.location, status: ticket.status,
+    }) },
+  { key: "technicians", title: "Technicians", description: "Skills and current availability", icon: Wrench,
+    load: listTechnicians, row: technician => ({
+      key: technician.id, id: technician.id, name: technician.name,
+      detail: technician.skills.join(", "), status: technician.status,
+    }) },
+  { key: "residents", title: "Residents", description: "Residents and their room assignments", icon: UsersRound,
+    load: listResidents, row: resident => ({
+      key: resident.id, id: resident.residentId, name: resident.name,
+      detail: resident.block + " · " + resident.room, status: resident.status,
+    }) },
+  { key: "assets", title: "Equipment", description: "Equipment condition and warranty", icon: Boxes,
+    load: listAssets, row: asset => ({
+      key: asset.id, id: "AST-" + asset.id, name: asset.name,
+      detail: [asset.block, asset.location, asset.condition].join(" · "), status: asset.warranty,
+    }) },
 ];
 
+const columns = [
+  { key: "id", label: "ID" },
+  { key: "name", label: "Name" },
+  { key: "detail", label: "Details" },
+  { key: "status", label: "Status", render: row => <Badge>{row.status}</Badge> },
+];
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  // Open user-entered values as text in spreadsheet software.
+  const safe = /^\s*[=+@-]/.test(text) || /^[\t\r\n]/.test(text) ? "'" + text : text;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
 export default function ManagerReports() {
-  const { data } = useManagerData();
   const [selected, setSelected] = useState("tickets");
-  const active = reportOptions.find(option => option.key === selected);
-  const rows = {
-    tickets: data.tickets.map(item => ({ id: item.id, name: item.title, detail: item.location, status: item.status })),
-    technicians: data.technicians.map(item => ({ id: item.id, name: item.name, detail: item.skills.join(", "), status: item.status })),
-    residents: data.residents.map(item => ({ id: item.id, name: item.name, detail: `${item.block} · ${item.room}`, status: item.status })),
-    assets: data.assets.map(item => ({ id: item.id, name: item.name, detail: `${item.block} · ${item.location}`, status: item.warranty })),
-  }[selected];
-  const statusCounts = [...new Set(rows.map(row => row.status))].map(status => ({ status, count: rows.filter(row => row.status === status).length }));
-  const maxCount = Math.max(1, ...statusCounts.map(item => item.count));
-  function exportCsv() {
-    const values = [["ID", "Name", "Details", "Status"], ...rows.map(row => [row.id, row.name, row.detail, row.status])];
-    const csv = values.map(row => row.map(cell => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a"); link.href = url; link.download = `fixora-${selected}.csv`; link.click(); URL.revokeObjectURL(url);
-  }
-  return <Page title="Reports" subtitle="Choose what you want to review, then download it" action={<Action onClick={exportCsv} icon={Download}>Download CSV</Action>}>
-    <HelpPanel title="Choose a report">Select a topic below. The preview and chart update immediately with the information currently in this workspace.</HelpPanel>
-    <div className="fx-grid four">{reportOptions.map(option => { const Icon = option.icon; return <button key={option.key} className={`fx-report-choice ${selected === option.key ? "selected" : ""}`} onClick={() => setSelected(option.key)} aria-pressed={selected === option.key}><span className="fx-icon-box"><Icon size={27}/></span><strong>{option.title}</strong><small>{option.description}</small></button>; })}</div>
-    <div className="fx-grid detail"><Card title={`${active.title} overview`}><div className="fx-stats fx-stats-inner"><Stat label="Total records" value={rows.length}/><Stat label="Different statuses" value={statusCounts.length} tone="blue"/></div><div className="fx-report-bars">{statusCounts.map(item => <div key={item.status}><Badge>{item.status}</Badge><div className="fx-meter"><i style={{ width: `${item.count / maxCount * 100}%` }}/></div><strong>{item.count}</strong></div>)}</div></Card><Card title="What you can do"><div className="fx-visual-card"><span className="fx-icon-box"><FileChartColumn size={28}/></span><div><h3>Review the numbers</h3><p>Use this summary to spot work that needs attention.</p></div></div><div className="fx-visual-card"><span className="fx-icon-box"><Download size={28}/></span><div><h3>Share the list</h3><p>Download a CSV file to open in a spreadsheet.</p></div></div></Card></div>
-    <Card title={`${active.title} preview`}><div className="fx-table-wrap"><table className="fx-table"><thead><tr><th>ID</th><th>Name</th><th>Details</th><th>Status</th></tr></thead><tbody>{rows.slice(0, 6).map(row => <tr key={row.id}><td>{row.id}</td><td>{row.name}</td><td>{row.detail}</td><td><Badge>{row.status}</Badge></td></tr>)}</tbody></table></div>{rows.length > 6 && <p className="fx-muted">Showing 6 of {rows.length}. Download the CSV for the full list.</p>}</Card>
+  const report = reports.find(option => option.key === selected);
+
+  return <Page title="Reports" subtitle="Review manager records and download them as CSV">
+    <div className="fx-grid four">{reports.map(option => {
+      const Icon = option.icon;
+      return <button key={option.key} type="button"
+        className={"fx-report-choice" + (selected === option.key ? " selected" : "")}
+        onClick={() => setSelected(option.key)} aria-pressed={selected === option.key}>
+        <span className="fx-icon-box"><Icon size={27} aria-hidden="true" /></span>
+        <strong>{option.title}</strong><small>{option.description}</small>
+      </button>;
+    })}</div>
+    <Report key={selected} report={report} />
   </Page>;
+}
+
+function Report({ report }) {
+  const { items, loading, error, refresh } = useManagerList(report.load, "Could not load this report.");
+  const rows = items.map(item => {
+    const row = report.row(item);
+    return { ...row, displayId: row.id, id: row.key };
+  });
+  const counts = new Map();
+  for (const row of rows) {
+    counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
+  }
+  const maxCount = Math.max(1, ...counts.values());
+
+  function exportCsv() {
+    const values = [["ID", "Name", "Details", "Status"],
+      ...rows.map(row => [row.displayId, row.name, row.detail, row.status])];
+    const csv = values.map(row => row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "fixora-" + report.key + ".csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (loading) return <Card><p role="status">Loading report…</p></Card>;
+  if (error) return <Card><p role="alert">{error} <button type="button" onClick={refresh}>Retry</button></p></Card>;
+
+  return <>
+    <Card title={report.title + " overview"}
+      action={<Action onClick={exportCsv} icon={Download} disabled={!rows.length}>Download CSV</Action>}>
+      <div className="fx-stats fx-stats-inner">
+        <Stat label="Total records" value={rows.length} />
+        <Stat label="Different statuses" value={counts.size} tone="blue" />
+      </div>
+      <div className="fx-report-bars">{[...counts].map(([status, count]) => <div key={status}>
+        <Badge>{status}</Badge>
+        <div className="fx-meter" aria-hidden="true"><i style={{ width: count / maxCount * 100 + "%" }} /></div>
+        <strong>{count}</strong>
+      </div>)}</div>
+    </Card>
+    <Card title={report.title + " preview"}>
+      <DataTable rows={rows.slice(0, 6)} columns={columns.map(column => column.key === "id"
+        ? { ...column, render: row => row.displayId } : column)} empty="No records for this report yet." />
+      {rows.length > 6 && <p className="fx-muted">Showing 6 of {rows.length}. Download the CSV for the full list.</p>}
+    </Card>
+  </>;
 }
