@@ -17,6 +17,7 @@ import AddBuilding from "../modules/manager/pages/buildings/AddBuilding";
 import ManageEvents from "../modules/manager/pages/events/ManageEvents";
 import AddEvent from "../modules/manager/pages/events/AddEvent";
 import ManagerCalendar from "../modules/manager/pages/calendar/ManagerCalendar";
+import ManagerWorklist from "../modules/manager/pages/calendar/ManagerWorklist";
 import ManagerNotifications from "../modules/manager/pages/notifications/ManagerNotifications";
 import ManagerReports from "../modules/manager/pages/reports/ManagerReports";
 import ManagerSettings from "../modules/manager/pages/settings/ManagerSettings";
@@ -44,6 +45,7 @@ export default (
       <Route path="/manager/events" element={<ManageEvents />} />
       <Route path="/manager/events/new" element={<AddEvent />} />
       <Route path="/manager/calendar" element={<ManagerCalendar />} />
+      <Route path="/manager/calendar/worklist" element={<ManagerWorklist />} />
       <Route path="/manager/reports" element={<ManagerReports />} />
       <Route path="/manager/notifications" element={<ManagerNotifications />} />
       <Route path="/manager/settings" element={<ManagerSettings />} />

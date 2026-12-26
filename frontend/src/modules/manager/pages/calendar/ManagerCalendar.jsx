@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../../../../lib/api";
 import { Badge, Card, Field, Page, Stat } from "../../components/ManagerUI";
@@ -11,10 +11,15 @@ const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const dayNumber = date => Date.parse(date + "T00:00:00Z");
 
 export default function ManagerCalendar() {
-  const [request, setRequest] = useState({});
+  const [params] = useSearchParams();
+  const [request, setRequest] = useState(() => {
+    const start = params.get("start");
+    const end = params.get("end");
+    return start && end ? { params: { start, end }, isRange: true } : {};
+  });
   const [result, setResult] = useState(null);
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
+  const [start, setStart] = useState(params.get("start") || "");
+  const [end, setEnd] = useState(params.get("end") || "");
   const [rangeError, setRangeError] = useState("");
   const [shownMonth, setShownMonth] = useState("");
   const current = result?.request === request ? result : null;
@@ -70,7 +75,8 @@ export default function ManagerCalendar() {
   }
 
   return <Page title="Maintenance Calendar" subtitle="View ticket due dates and property events in Sri Lanka time">
-    <Card title="Select date range">
+    <Card title="Select date range" action={calendar && <Link className="fx-button secondary"
+      to={"/manager/calendar/worklist?start=" + calendar.start + "&end=" + calendar.end}>Open Worklist</Link>}>
       <form className="fx-inline-form" onSubmit={selectRange}>
         <Field label="Start date" type="date" value={start} onChange={setStart} required />
         <Field label="End date" type="date" value={end} onChange={setEnd} required />
