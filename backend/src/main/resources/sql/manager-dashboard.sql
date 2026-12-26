@@ -46,7 +46,8 @@ recent AS (
 SELECT json_build_object(
     'residentCount', (SELECT count(DISTINCT resident_id) FROM resident_property JOIN managed USING (property_id)
                       WHERE application_status = 'APPROVED'),
-    'unread', (SELECT count(*) FROM notifications WHERE user_id = (SELECT id FROM manager) AND NOT is_read),
+    'unread', (SELECT count(*) FROM notifications n LEFT JOIN manager_preferences p ON p.manager_id = n.user_id
+               WHERE n.user_id = (SELECT id FROM manager) AND NOT n.is_read AND coalesce(p.site_alerts, true)),
     'overdue', (SELECT count(*) FROM tickets WHERE outstanding AND due_date < current_date),
     'counts', (SELECT coalesce(json_object_agg(ticket_status, n), '{}')
                FROM (SELECT ticket_status, count(*) n FROM tickets GROUP BY ticket_status) totals),

@@ -35,8 +35,11 @@ public class ManagerNotificationsService {
     }
 
     public long unreadCount(long managerId) {
-        return jdbc.queryForObject("SELECT count(*) FROM notifications WHERE user_id = ? AND NOT is_read",
-                Long.class, managerId);
+        return jdbc.queryForObject("""
+                SELECT count(*) FROM notifications n
+                LEFT JOIN manager_preferences p ON p.manager_id = n.user_id
+                WHERE n.user_id = ? AND NOT n.is_read AND coalesce(p.site_alerts, true)
+                """, Long.class, managerId);
     }
 
     public boolean markRead(long managerId, long id) {
