@@ -28,7 +28,9 @@ public class ManagerResidentsService {
         return jdbc.query("""
                 SELECT rp.id, r.id AS resident_id, concat_ws(' ', r.first_name, r.last_name) AS name,
                        r.email, r.phone, b.building_name, b.id AS building_id, u.unit_number,
-                       CASE WHEN rp.application_status = 'PENDING' THEN 'Pending'
+                       rp.application_status, rp.moved_out_date,
+                       CASE WHEN rp.application_status = 'MOVED_OUT' THEN 'Moved Out'
+                            WHEN rp.application_status = 'PENDING' THEN 'Pending'
                             WHEN r.account_status <> 'ACTIVE' OR NOT r.is_active THEN 'Inactive'
                             WHEN rp.move_in_date > (now() AT TIME ZONE 'Asia/Colombo')::date THEN 'Pending'
                             ELSE 'Active' END AS status,
@@ -43,7 +45,7 @@ public class ManagerResidentsService {
                 JOIN buildings b ON b.id = f.building_id AND b.property_id = rp.property_id
                 LEFT JOIN maintenance_tickets t ON t.resident_id = r.id AND t.unit_id = u.id
                      AND t.manager_id = cp.manager_id AND t.property_id = rp.property_id AND t.archived_at IS NULL
-                WHERE cp.manager_id = ? AND rp.application_status IN ('PENDING', 'APPROVED')
+                WHERE cp.manager_id = ? AND rp.application_status IN ('PENDING', 'APPROVED', 'MOVED_OUT')
                 GROUP BY rp.id, r.id, b.id, u.id
                 ORDER BY name, rp.id
                 """, (row, number) -> new ResidentRow(row.getLong("id"),
@@ -51,7 +53,8 @@ public class ManagerResidentsService {
                 row.getString("phone"), row.getLong("building_id"), row.getString("building_name"),
                 row.getString("unit_number"), row.getString("status"),
                 row.getObject("move_in_date", LocalDate.class), row.getLong("open_tickets"),
-                row.getString("latest_ticket")), managerId);
+                row.getString("latest_ticket"), "APPROVED".equals(row.getString("application_status")),
+                row.getObject("moved_out_date", LocalDate.class)), managerId);
     }
 
     @Transactional(readOnly = true)
@@ -147,7 +150,18 @@ public class ManagerResidentsService {
 
     public record ResidentRow(long id, String residentId, String name, String email, String phone,
                               long buildingId, String block, String room, String status, LocalDate moveInDate,
-                              long openTickets, String latestTicket) {}
+                              long openTickets, String latestTicket, boolean canMoveOut, LocalDate movedOutDate) {}
+
+    public void moveOut(long managerId, long applicationId) {
+        int updated = jdbc.update("""
+                UPDATE resident_property rp
+                SET application_status = 'MOVED_OUT', moved_out_date = (now() AT TIME ZONE 'Asia/Colombo')::date
+                WHERE rp.id = ? AND rp.application_status = 'APPROVED'
+                  AND EXISTS (SELECT 1 FROM customer_property cp
+                              WHERE cp.property_id = rp.property_id AND cp.manager_id = ?)
+                """, applicationId, managerId);
+        if (updated == 0) throw new IllegalArgumentException("No approved room assignment found for this resident.");
+    }
 
     public record Room(long propertyId, String propertyName, long buildingId, String buildingName,
                        long floorId, String floorName, long unitId, String unitNumber) {}

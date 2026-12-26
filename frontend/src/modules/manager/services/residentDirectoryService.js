@@ -12,6 +12,10 @@ export async function listRooms() {
   return data;
 }
 
+export function moveResidentOut(id) {
+  return api.patch(path + "/" + id + "/move-out");
+}
+
 export function createResident(form) {
   return api.post(path, form);
 }

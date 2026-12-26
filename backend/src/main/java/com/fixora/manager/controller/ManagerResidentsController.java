@@ -39,6 +39,14 @@ public class ManagerResidentsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(residents.add(manager.getId(), request));
     }
 
+    @PatchMapping("/{id}/move-out")
+    public ResponseEntity<?> moveOut(Authentication auth, @PathVariable long id) {
+        User manager = activeManager(auth);
+        if (manager == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        residents.moveOut(manager.getId(), id);
+        return ResponseEntity.noContent().build();
+    }
+
     private User activeManager(Authentication auth) {
         if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof User user)) return null;
         boolean manager = auth.getAuthorities().stream()

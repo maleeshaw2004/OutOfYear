@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { Avatar, Badge, Card, DataTable, FilterBar, Page, Stat } from "../../components/ManagerUI";
 import { useManagerList } from "../../hooks/useManagerList";
-import { listResidents } from "../../services/residentDirectoryService";
+import { listResidents, moveResidentOut } from "../../services/residentDirectoryService";
 
 const columns = [
   { key: "name", label: "Resident", render: r => <div className="fx-person">
@@ -31,6 +31,28 @@ export default function ManageResidents() {
   const [search, setSearch] = useState("");
   const [block, setBlock] = useState("");
   const [status, setStatus] = useState("");
+  const [moving, setMoving] = useState(null);
+  const [moveError, setMoveError] = useState("");
+
+  async function moveOut(row) {
+    if (!window.confirm("Move " + row.name + " out and free this room?")) return;
+    setMoving(row.id);
+    setMoveError("");
+    try {
+      await moveResidentOut(row.id);
+      await refresh();
+    } catch (failure) {
+      setMoveError(failure.response?.data?.message || "Could not record move-out.");
+    } finally {
+      setMoving(null);
+    }
+  }
+
+  const actions = { key: "moveOut", label: "Actions", render: row => row.canMoveOut
+    ? <button type="button" className="fx-button secondary" disabled={moving !== null}
+        onClick={() => moveOut(row)}>{moving === row.id ? "Saving…" : "Move out"}</button>
+    : row.movedOutDate && <small>Moved out {row.movedOutDate}</small> };
+
   const query = search.trim().toLowerCase();
   const blocks = [...new Set(items.map(row => row.block))].sort();
   const residents = items.filter(row =>
@@ -67,10 +89,11 @@ export default function ManageResidents() {
         <FilterBar search={search} onSearch={setSearch} placeholder="Search by resident ID, name, email or room..."
           filters={[
             { label: "Blocks", value: block, onChange: setBlock, options: blocks },
-            { label: "Status", value: status, onChange: setStatus, options: ["Active", "Pending", "Inactive"] },
+            { label: "Status", value: status, onChange: setStatus, options: ["Active", "Pending", "Inactive", "Moved Out"] },
           ]}
           action={<button className="fx-button secondary" disabled={!residents.length} onClick={exportCsv}>Export</button>} />
-        <Card><DataTable rows={residents} columns={columns}
+        {moveError && <p role="alert">{moveError}</p>}
+        <Card><DataTable rows={residents} columns={[...columns, actions]}
           empty={items.length ? "No residents match your filters." : "No residents have been added yet."} /></Card>
       </>}
   </Page>;
