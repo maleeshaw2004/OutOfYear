@@ -96,6 +96,49 @@ public class ManagerAssetsService {
         if (updated == 0) throw new IllegalArgumentException("Asset not found.");
     }
 
+    public List<ServiceEntry> serviceHistory(long managerId, long assetId) {
+        return jdbc.query("""
+                SELECT s.id, s.serviced_on, s.notes, s.next_service_on
+                FROM asset_services s
+                JOIN facility_assets a ON a.id = s.asset_id
+                JOIN buildings b ON b.id = a.building_id
+                JOIN customer_property cp ON cp.property_id = b.property_id
+                WHERE a.id = ? AND cp.manager_id = ?
+                ORDER BY s.serviced_on DESC, s.id DESC
+                """, (row, index) -> new ServiceEntry(row.getLong("id"),
+                row.getObject("serviced_on", LocalDate.class), row.getString("notes"),
+                row.getObject("next_service_on", LocalDate.class)), assetId, managerId);
+    }
+
+    public void logService(long managerId, long assetId, ServiceRequest request) {
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Colombo"));
+        LocalDate servicedOn = request.servicedOn();
+        LocalDate nextServiceOn = request.nextServiceOn();
+        String notes = request.notes() == null ? "" : request.notes().strip();
+        if (servicedOn == null || servicedOn.getYear() < 1 || servicedOn.isAfter(today)) {
+            throw new IllegalArgumentException("Enter a service date no later than today in Sri Lanka.");
+        }
+        if (nextServiceOn != null && (nextServiceOn.isBefore(servicedOn) || nextServiceOn.getYear() > 9999)) {
+            throw new IllegalArgumentException("Enter a next service date on or after the service date.");
+        }
+        if (notes.isBlank() || notes.length() > 1000) {
+            throw new IllegalArgumentException("Enter the work done in 1 to 1000 characters.");
+        }
+        int inserted = jdbc.update("""
+                INSERT INTO asset_services (asset_id, serviced_on, notes, next_service_on)
+                SELECT a.id, ?, ?, ?
+                FROM facility_assets a
+                JOIN buildings b ON b.id = a.building_id
+                JOIN customer_property cp ON cp.property_id = b.property_id
+                WHERE a.id = ? AND cp.manager_id = ?
+                """, servicedOn, notes, nextServiceOn, assetId, managerId);
+        if (inserted == 0) throw new IllegalArgumentException("Asset not found.");
+    }
+
+    public record ServiceEntry(long id, LocalDate servicedOn, String notes, LocalDate nextServiceOn) {}
+
+    public record ServiceRequest(LocalDate servicedOn, String notes, LocalDate nextServiceOn) {}
+
     private String warranty(LocalDate expiry, LocalDate today) {
         if (expiry == null) return "Not recorded";
         return expiry.isBefore(today) ? "Expired" : "Valid";

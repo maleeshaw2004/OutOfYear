@@ -47,6 +47,22 @@ public class ManagerAssetsController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/{id}/services")
+    public ResponseEntity<?> serviceHistory(Authentication auth, @PathVariable long id) {
+        User manager = activeManager(auth);
+        if (manager == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(assets.serviceHistory(manager.getId(), id));
+    }
+
+    @PostMapping("/{id}/services")
+    public ResponseEntity<?> logService(Authentication auth, @PathVariable long id,
+                                        @RequestBody ManagerAssetsService.ServiceRequest request) {
+        User manager = activeManager(auth);
+        if (manager == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        assets.logService(manager.getId(), id, request);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
     private User activeManager(Authentication auth) {
         if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof User user)) return null;
         boolean manager = auth.getAuthorities().stream()
