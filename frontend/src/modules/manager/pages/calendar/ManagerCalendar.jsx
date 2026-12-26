@@ -3,12 +3,14 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../../../../lib/api";
 import { Badge, Card, Field, Page, Stat } from "../../components/ManagerUI";
+import "../../styles/ManagerCalendar.css";
 
 const statuses = {
   OPEN: "Open", ASSIGNED: "Assigned", IN_PROGRESS: "In Progress", COMPLETED: "Resolved",
 };
 const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const dayNumber = date => Date.parse(date + "T00:00:00Z");
+const dateLabel = new Intl.DateTimeFormat("en-LK", { dateStyle: "full", timeZone: "UTC" });
 
 export default function ManagerCalendar() {
   const [params] = useSearchParams();
@@ -97,10 +99,15 @@ export default function ManagerCalendar() {
         <Stat label="Completion rate" value={calendar.completionRate + "%"} tone="purple" />
       </div>
       <div className="fx-grid calendar-layout">
-        <Card title={new Date(month + "-01T00:00:00Z").toLocaleDateString("en-LK", {
-          month: "long", year: "numeric", timeZone: "UTC",
-        })} action={<div className="fx-actions">
-          <button className="fx-button secondary" onClick={goToToday}>Today</button>
+        <Card className="fx-calendar-month" title={<>
+          {new Date(month + "-01T00:00:00Z").toLocaleDateString("en-LK", {
+            month: "long", year: "numeric", timeZone: "UTC",
+          })}
+          <span className="fx-calendar-current-date">
+            Today, <time dateTime={calendar.today}>{dateLabel.format(dayNumber(calendar.today))}</time>
+          </span>
+        </>} action={<div className="fx-actions">
+          <button type="button" className="fx-button secondary" onClick={goToToday}>Today</button>
           <button className="fx-button secondary" aria-label="Previous month"
             disabled={request.isRange && month <= calendar.start.slice(0, 7)}
             onClick={() => changeMonth(-1)}><ChevronLeft size={18} /></button>
@@ -127,10 +134,15 @@ function CalendarGrid({ month, calendar }) {
     {Array.from({ length: offset }, (_, i) => <span key={i} />)}
     {Array.from({ length: last.getUTCDate() }, (_, i) => {
       const date = month + "-" + String(i + 1).padStart(2, "0");
+      const isToday = date === calendar.today;
       const inRange = date >= calendar.start && date <= calendar.end;
       const events = inRange ? calendar.events.filter(event => event.start <= date && date <= event.end) : [];
-      return <div className="fx-calendar-day" key={date}>
-        <span aria-current={date === calendar.today ? "date" : undefined}>{i + 1}</span>
+      return <div className={isToday ? "fx-calendar-day is-today" : "fx-calendar-day"} key={date}>
+        <div className="fx-calendar-day-header">
+          <time className="fx-calendar-day-number" dateTime={date} aria-current={isToday ? "date" : undefined}>
+            {i + 1}
+          </time>
+        </div>
         {calendar.tickets.filter(ticket => ticket.due === date).map(ticket =>
           <Link key={ticket.id} to={"/manager/tickets/" + ticket.id}>{ticket.category}: {ticket.title}</Link>
         )}
