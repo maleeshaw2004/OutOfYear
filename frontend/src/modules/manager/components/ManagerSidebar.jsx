@@ -10,11 +10,11 @@ const nav = [
   { section: "Updates", items: [["Events", "/manager/events", ClipboardList], ["Reports", "/manager/reports", FileChartColumn], ["Notifications", "/manager/notifications", Bell], ["Settings", "/manager/settings", Settings2]] },
 ];
 
-export default function ManagerSidebar() {
+export default function ManagerSidebar({ unreadCount }) {
   const { user, logout } = useAuth();
   const { data } = useManagerData();
   const navigate = useNavigate();
-  const unread = data.notifications.filter(item => !item.read).length;
+  const unread = unreadCount ?? data.notifications.filter(item => !item.read).length;
   return (
     <aside className="fx-sidebar">
       <NavLink className="fx-brand" to="/manager/dashboard"><img className="fx-logo" src={brandMark} alt="Fixora brand mark"/><span><strong>Fixora</strong><small>Manager Panel</small></span></NavLink>

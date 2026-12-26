@@ -28,8 +28,8 @@ export default (
     <Route path="/dashboard" element={<Navigate to="/manager/dashboard" replace />} />
     <Route path="/manager/units" element={<ManageUnits />} />
     <Route path="/manager/residents/approvals" element={<ResidentApprovals />} />
+    <Route path="/manager/dashboard" element={<ManagerDashboard />} />
     <Route element={<ManagerLayout />}>
-      <Route path="/manager/dashboard" element={<ManagerDashboard />} />
       <Route path="/manager/tickets" element={<ManageTickets />} />
       <Route path="/manager/tickets/:id" element={<TicketDetails />} />
       <Route path="/manager/tickets/:id/assign" element={<AssignTechnician />} />
