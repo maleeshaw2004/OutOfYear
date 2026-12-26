@@ -17,13 +17,15 @@ import java.util.List;
 
 @Service
 public class TechnicianMaintenanceTicketService {
+    private final TicketActivityService activity;
 
     private final MaintenanceTicketRepository ticketRepository;
     private final MaintenanceNotificationRepository notificationRepository;
 
     public TechnicianMaintenanceTicketService(
             MaintenanceTicketRepository ticketRepository,
-            MaintenanceNotificationRepository notificationRepository) {
+            MaintenanceNotificationRepository notificationRepository, TicketActivityService activity) {
+        this.activity = activity;
 
         this.ticketRepository = ticketRepository;
         this.notificationRepository = notificationRepository;
@@ -67,7 +69,7 @@ public class TechnicianMaintenanceTicketService {
             );
         }
 
-        MaintenanceTicket ticket = ticketRepository.findById(ticketId)
+        MaintenanceTicket ticket = ticketRepository.findByIdAndArchivedAtIsNull(ticketId)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Maintenance ticket not found."
@@ -104,6 +106,8 @@ public class TechnicianMaintenanceTicketService {
         ticket.setTicketStatus(newStatus);
 
         MaintenanceTicket savedTicket = ticketRepository.save(ticket);
+        activity.record(ticketId, technician.getId(),
+                "COMPLETED".equals(newStatus) ? "Completed the work" : "Started the work");
 
         // Notify manager when ticket status changes.
 
@@ -183,7 +187,7 @@ public class TechnicianMaintenanceTicketService {
             );
         }
 
-        MaintenanceTicket ticket = ticketRepository.findById(ticketId)
+        MaintenanceTicket ticket = ticketRepository.findByIdAndArchivedAtIsNull(ticketId)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Maintenance ticket not found."
@@ -223,6 +227,7 @@ public class TechnicianMaintenanceTicketService {
 
         MaintenanceTicket savedTicket =
                 ticketRepository.save(ticket);
+        activity.record(ticketId, technician.getId(), "Declined the assignment and reopened the ticket");
 
         // Notify manager.
 

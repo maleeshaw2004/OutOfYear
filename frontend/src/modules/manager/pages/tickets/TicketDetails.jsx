@@ -1,7 +1,8 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useManagerList } from "../../hooks/useManagerList";
 import { useTicket } from "../../hooks/useTicket";
-import { archiveTicket, closeTicket, ticketError } from "../../services/ticketService";
+import { archiveTicket, closeTicket, listTicketActivity, ticketError } from "../../services/ticketService";
 import { Avatar, Badge, Card, Page } from "../../components/ManagerUI";
 
 export default function TicketDetails() {
@@ -46,8 +47,22 @@ function LoadedDetails({ id }) {
     {error && <p role="alert">{error}</p>}
     <div className="fx-inline-badges"><Badge>{ticket.status}</Badge><Badge>{ticket.priority}</Badge><Badge tone="blue">{ticket.category}</Badge></div>
     <div className="fx-grid detail"><Card title="Issue Details"><div className="fx-detail-grid"><Detail label="Ticket ID" value={`#${ticket.id}`} /><Detail label="Reported On" value={ticket.createdAt ? new Date(ticket.createdAt).toLocaleString("en-LK") : "—"} /><Detail label="Reporter" value={ticket.reporter || "Resident"} /><Detail label="Location" value={ticket.location} /><Detail label="Category" value={ticket.category} /><Detail label="Due date" value={ticket.due || "Not scheduled"} /></div><hr /><h3>Description</h3><p>{ticket.description || "No description provided."}</p></Card><div className="fx-stack"><Card title="Assigned Technician">{ticket.assignedTo ? <div className="fx-person"><Avatar name={ticket.assignedTo} /><div><strong>{ticket.assignedTo}</strong><small>Maintenance technician</small></div></div> : <p className="fx-empty">Not Assigned</p>}</Card><Card title="Time Tracking"><div className="fx-detail-grid"><Detail label="Status" value={ticket.status}/><Detail label="Due" value={ticket.due || "—"}/><Detail label="Estimated minutes" value={ticket.estimatedMinutes ?? "—"}/></div></Card></div></div>
-    <Card title="Ticket Summary"><div className="fx-timeline"><p>Ticket created by {ticket.reporter || "resident"}</p>{ticket.assignedTo && <p>Assigned to {ticket.assignedTo}</p>}<p>Current status: {ticket.status}</p>{ticket.assignmentNote && <p>Assignment note: {ticket.assignmentNote}</p>}</div></Card>
+    {ticket.assignmentNote && <Card title="Assignment note"><p>{ticket.assignmentNote}</p></Card>}
+    <TicketActivity key={ticket.ticketStatus} id={id} />
   </Page>;
+}
+
+function TicketActivity({ id }) {
+  const load = useCallback(() => listTicketActivity(id), [id]);
+  const { items, loading, error, refresh } = useManagerList(load, "Could not load ticket activity.");
+  return <Card title="Activity timeline">
+    {loading ? <p role="status">Loading activity…</p>
+      : error ? <p role="alert">{error} <button type="button" onClick={refresh}>Retry</button></p>
+      : <div className="fx-timeline">{items.map(entry => <p key={entry.id}>
+        <strong>{entry.actor}</strong> · {entry.description}
+        <small className="fx-block">{new Date(entry.happenedAt).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })}</small>
+      </p>)}</div>}
+  </Card>;
 }
 
 function Detail({ label, value }) { return <div className="fx-detail"><small>{label}</small><strong>{value}</strong></div>; }

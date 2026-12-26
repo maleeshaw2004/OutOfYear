@@ -33,6 +33,7 @@ import java.util.UUID;
 
 @Service
 public class MaintenanceTicketService {
+    private final TicketActivityService activity;
 
     private final MaintenanceTicketRepository ticketRepository;
     private final MaintenanceNotificationRepository notificationRepository;
@@ -49,7 +50,8 @@ public class MaintenanceTicketService {
             MaintenanceNotificationRepository notificationRepository,
             ResidentPropertyRepository residentPropertyRepository,
             ManagerPropertyRepository managerPropertyRepository,
-            UnitRepository unitRepository) {
+            UnitRepository unitRepository, TicketActivityService activity) {
+        this.activity = activity;
 
         this.ticketRepository = ticketRepository;
         this.notificationRepository = notificationRepository;
@@ -208,6 +210,7 @@ public class MaintenanceTicketService {
 
         MaintenanceTicket savedTicket =
                 ticketRepository.save(ticket);
+        activity.record(savedTicket.getId(), resident.getId(), "Reported the issue");
 
         // Create manager notification.
 

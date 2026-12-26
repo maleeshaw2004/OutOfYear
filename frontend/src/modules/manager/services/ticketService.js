@@ -31,6 +31,11 @@ export async function getTicket(id, signal) {
   return displayTicket(data);
 }
 
+export async function listTicketActivity(id) {
+  const { data } = await api.get(path + "/" + id + "/activity");
+  return data;
+}
+
 export async function getTechnicians(id, signal) {
   const { data } = await api.get(path + "/" + id + "/technicians", { signal });
   return data;

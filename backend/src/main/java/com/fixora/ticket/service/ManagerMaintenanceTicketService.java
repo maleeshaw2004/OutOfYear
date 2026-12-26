@@ -31,6 +31,7 @@ import com.fixora.ticket.dto.AssignTicketRequest;
 
 @Service
 public class ManagerMaintenanceTicketService {
+    private final TicketActivityService activity;
 
     private final JdbcTemplate jdbc;
     private final ManagerPropertyRepository managerProperties;
@@ -48,7 +49,8 @@ public class ManagerMaintenanceTicketService {
             MaintenanceTicketRepository ticketRepository,
             TechnicianAssignmentRepository assignmentRepository,
             TechnicianProfileRepository profileRepository,
-            MaintenanceNotificationRepository notificationRepository) {
+            MaintenanceNotificationRepository notificationRepository, TicketActivityService activity) {
+        this.activity = activity;
 
         this.jdbc = jdbc;
         this.managerProperties = managerProperties;
@@ -200,6 +202,7 @@ public class ManagerMaintenanceTicketService {
         // Reassigning a ticket releases its earlier worklist reservation.
         jdbc.update("UPDATE technician_time_slots SET ticket_id = NULL WHERE ticket_id = ?", ticketId);
 
+        String action = ticket.getTechnician() == null ? "Assigned to " : "Reassigned to ";
         ticket.setTechnician(technician);
 
         ticket.setTicketStatus("ASSIGNED");
@@ -210,6 +213,7 @@ public class ManagerMaintenanceTicketService {
 
         MaintenanceTicket savedTicket =
                 ticketRepository.save(ticket);
+        activity.record(ticketId, manager.getId(), action + technician.getFirstName() + " " + technician.getLastName());
 
         // Notify technician.
 
@@ -289,11 +293,19 @@ public class ManagerMaintenanceTicketService {
         return new MaintenanceTicketResponse(getManagerTicket(manager, id), true);
     }
 
+    @Transactional(readOnly = true)
+    public List<TicketActivityService.Activity> getActivity(User manager, Long id) {
+        requireManager(manager);
+        getManagerTicket(manager, id);
+        return activity.list(id);
+    }
+
     @Transactional
     public MaintenanceTicketResponse closeTicket(User manager, Long id) {
         MaintenanceTicket ticket = lockManagerTicket(manager, id);
         if (!isOpenWork(ticket)) throw new IllegalArgumentException("This ticket is already closed.");
         ticket.setTicketStatus("CANCELLED");
+        activity.record(id, manager.getId(), "Closed the ticket");
         return new MaintenanceTicketResponse(ticket, true);
     }
 
@@ -302,6 +314,7 @@ public class ManagerMaintenanceTicketService {
         MaintenanceTicket ticket = lockManagerTicket(manager, id);
         if (isOpenWork(ticket)) ticket.setTicketStatus("CANCELLED");
         ticket.setArchivedAt(Instant.now());
+        activity.record(id, manager.getId(), "Archived the ticket");
     }
 
     private MaintenanceTicket lockManagerTicket(User manager, Long id) {

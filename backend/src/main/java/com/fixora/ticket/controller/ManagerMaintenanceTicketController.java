@@ -7,6 +7,7 @@ import com.fixora.ticket.dto.AssignableTechnicianResponse;
 import com.fixora.ticket.dto.MaintenanceTicketResponse;
 
 import com.fixora.ticket.service.ManagerMaintenanceTicketService;
+import com.fixora.ticket.service.TicketActivityService.Activity;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -72,6 +73,12 @@ public class ManagerMaintenanceTicketController {
     @GetMapping("/{ticketId}")
     public MaintenanceTicketResponse getTicket(Authentication auth, @PathVariable Long ticketId) {
         return ticketService.getTicket((User) auth.getPrincipal(), ticketId);
+    }
+
+    @GetMapping("/{ticketId}/activity")
+    public List<Activity> activity(
+            Authentication auth, @PathVariable Long ticketId) {
+        return ticketService.getActivity((User) auth.getPrincipal(), ticketId);
     }
 
     @PatchMapping("/{ticketId}/close")
