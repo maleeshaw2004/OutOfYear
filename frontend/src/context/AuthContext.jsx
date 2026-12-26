@@ -51,6 +51,13 @@ export const AuthProvider = ({ children }) => {
 
   const isAuthenticated = !!token;
 
+  function updateProfile({ firstName, lastName, email, phone }) {
+    if (!user) return;
+    const updated = { ...user, firstName, lastName, email, phone };
+    localStorage.setItem("user", JSON.stringify(updated));
+    setUser(updated);
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -59,6 +66,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated,
         login,
         logout,
+        updateProfile,
       }}
     >
       {children}
