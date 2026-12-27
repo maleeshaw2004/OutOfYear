@@ -3,7 +3,7 @@ import api from "../../../lib/api";
 const path = "/manager/maintenance-tickets";
 const statusNames = {
   OPEN: "Open", ASSIGNED: "Assigned", IN_PROGRESS: "In Progress",
-  PENDING_REVIEW: "Pending Review",
+  PENDING_REVIEW: "Pending Review", ON_HOLD: "On Hold",
   COMPLETED: "Resolved", CANCELLED: "Cancelled",
 };
 
@@ -17,7 +17,7 @@ function displayTicket(ticket) {
     reporter: ticket.residentName,
     assignedTo: ticket.technicianName,
     due: ticket.dueDate,
-    open: ["OPEN", "ASSIGNED", "IN_PROGRESS"].includes(ticket.ticketStatus),
+    open: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"].includes(ticket.ticketStatus),
   };
 }
 

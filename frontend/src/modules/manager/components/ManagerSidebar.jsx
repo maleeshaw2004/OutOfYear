@@ -12,6 +12,8 @@ const sections = [
   { title: "Overview", items: [
     ["Dashboard", "/manager/dashboard", LayoutDashboard],
     ["Tickets", "/manager/tickets", Ticket],
+    ["Review Jobs", "/manager/review-jobs", Ticket],
+    ["Technician Leave", "/manager/technician-leave", Ticket],
     ["Calendar", "/manager/calendar", CalendarDays],
   ] },
   { title: "People & places", items: [

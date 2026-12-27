@@ -4,6 +4,8 @@ import { useManagerList } from "../../hooks/useManagerList";
 import { useTicket } from "../../hooks/useTicket";
 import { archiveTicket, closeTicket, decideTicketReview, getTicket, listTicketActivity, listTicketReviews, ticketError } from "../../services/ticketService";
 import { Avatar, Badge, Card, Page } from "../../components/ManagerUI";
+import TicketEvidence from "../../../shared/TicketEvidence";
+import TicketParts from "../../../shared/TicketParts";
 
 export default function TicketDetails() {
   const { id } = useParams();
@@ -50,6 +52,8 @@ function LoadedDetails({ id }) {
     {ticket.assignmentNote && <Card title="Assignment note"><p>{ticket.assignmentNote}</p></Card>}
     {["PENDING_REVIEW", "COMPLETED", "IN_PROGRESS"].includes(ticket.ticketStatus) &&
       <TicketReview key={ticket.ticketStatus} id={id} onDecision={setUpdated} />}
+    <Card><TicketEvidence role="manager" ticketId={id} /></Card>
+    <Card><TicketParts role="manager" ticketId={id} /></Card>
     <TicketActivity key={ticket.ticketStatus} id={id} />
   </Page>;
 }
@@ -58,9 +62,11 @@ function TicketReview({ id, onDecision }) {
   const load = useCallback(() => listTicketReviews(id), [id]);
   const { items, loading, error, refresh } = useManagerList(load, "Could not load repair reviews.");
   const [notes, setNotes] = useState("");
+  const [checks, setChecks] = useState({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const latest = items[0];
+  const reviewChecks = ["Work notes are clear", "Reviewed the available evidence", "Repair outcome verified"];
 
   async function decide(decision) {
     setFailure("");
@@ -86,12 +92,15 @@ function TicketReview({ id, onDecision }) {
   return <Card title="Repair review">
     <p>{latest.workNotes}</p>
     {latest.decision ? <p>{latest.decision === "APPROVED" ? "Approved" : "Returned"}{latest.managerNotes && " · " + latest.managerNotes}</p>
-      : <><label className="fx-field">Manager notes
+      : <><fieldset><legend>Review checklist</legend>
+        {reviewChecks.map(check => <label key={check} className="fx-block"><input type="checkbox" checked={Boolean(checks[check])}
+          onChange={event => setChecks({ ...checks, [check]: event.target.checked })} /> {check}</label>)}
+      </fieldset><label className="fx-field">Manager notes
         <textarea maxLength={2000} value={notes} onChange={event => setNotes(event.target.value)} />
       </label>
       {failure && <p role="alert">{failure}</p>}
       <div className="fx-actions">
-        <button className="fx-button" disabled={busy} onClick={() => decide("APPROVED")}>Approve repair</button>
+        <button className="fx-button" disabled={busy || !reviewChecks.every(check => checks[check])} onClick={() => decide("APPROVED")}>Approve repair</button>
         <button className="fx-button secondary" disabled={busy} onClick={() => decide("RETURNED")}>Return for changes</button>
       </div></>}
   </Card>;

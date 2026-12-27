@@ -5,6 +5,7 @@ import ManagerDashboard from "../modules/manager/pages/dashboard/ManagerDashboar
 import ManageTickets from "../modules/manager/pages/tickets/ManageTickets";
 import TicketDetails from "../modules/manager/pages/tickets/TicketDetails";
 import AssignTechnician from "../modules/manager/pages/tickets/AssignTechnician";
+import ReviewJobs, { ManagerTechnicianLeave } from "../modules/manager/pages/tickets/ReviewJobs";
 import ManageResidents from "../modules/manager/pages/residents/ManageResidents";
 import AddResident from "../modules/manager/pages/residents/AddResident";
 import ManageTechnicians from "../modules/manager/pages/technicians/ManageTechnicians";
@@ -31,6 +32,8 @@ export default (
     <Route path="/manager/dashboard" element={<ManagerDashboard />} />
     <Route element={<ManagerLayout />}>
       <Route path="/manager/tickets" element={<ManageTickets />} />
+      <Route path="/manager/review-jobs" element={<ReviewJobs />} />
+      <Route path="/manager/technician-leave" element={<ManagerTechnicianLeave />} />
       <Route path="/manager/tickets/:id" element={<TicketDetails />} />
       <Route path="/manager/tickets/:id/assign" element={<AssignTechnician />} />
       <Route path="/manager/residents" element={<ManageResidents />} />

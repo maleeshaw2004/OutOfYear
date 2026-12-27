@@ -4,6 +4,7 @@ import { Action, Badge, Card, ImageUpload, Page, Stat } from "../../components/M
 import { useManagerList } from "../../hooks/useManagerList";
 import { listAssets, saveAssetPhoto } from "../../services/assetService";
 import AssetServiceHistory from "./AssetServiceHistory";
+import AssetTickets from "./AssetTickets";
 import "./AssetScreens.css";
 
 export default function AssetDetails() {
@@ -70,6 +71,7 @@ function Details({ asset, refresh }) {
       </div></Card>
     </div>
     <Card><AssetServiceHistory assetId={asset.id} onSaved={refresh} /></Card>
+    <AssetTickets id={asset.id} />
     {qr && <div className="fx-print-asset"><img src={qr} alt="" /><strong>{code}</strong><span>{asset.name}</span></div>}
   </div>;
 }
