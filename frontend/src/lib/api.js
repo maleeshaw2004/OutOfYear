@@ -3,7 +3,8 @@ import { mockRequest } from "./mockApi";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080/api",
-  adapter: import.meta.env.VITE_USE_BACKEND === "true" ? undefined : mockRequest,
+  adapter: import.meta.env.VITE_USE_BACKEND === "false" ? mockRequest : undefined,
+  timeout: 15000,
   headers: {
     "Content-Type": "application/json",
   },

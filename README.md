@@ -21,6 +21,10 @@ Fixora is a maintenance management system.
 3. Start the backend from `backend/`.
 4. Start the frontend from `frontend/`.
 
+The frontend uses Spring Boot by default at `http://localhost:8080/api`.
+Set `VITE_API_URL` in `frontend/.env.local` if your backend uses a different URL.
+Set `VITE_USE_BACKEND=false` only when you want to run the browser demo.
+
 Do not commit `.env`, passwords, tokens, uploaded files, `node_modules/`, or `target/`.
 
 ## Git workflow

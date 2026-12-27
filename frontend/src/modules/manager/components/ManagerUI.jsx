@@ -30,7 +30,7 @@ export function ImageUpload({ value, onChange, label = "Photo", hint = "Add a cl
     const file = event.target.files?.[0];
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("Choose a JPG, PNG or WebP image."); return; }
-    if (file.size > 900_000) { setError("Use an image smaller than 900 KB for this browser demo."); return; }
+    if (file.size > 900_000) { setError("Choose an image up to 900 KB."); return; }
     setError("");
     const reader = new FileReader();
     reader.onload = () => onChange(String(reader.result));
