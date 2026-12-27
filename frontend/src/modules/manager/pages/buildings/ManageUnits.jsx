@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { useManagerList } from "../../hooks/useManagerList";
+import { listBuildingRows } from "../../services/buildingService";
 
-import { Link, useNavigate } from "react-router-dom";
 
-import { useAuth } from "../../../../context/AuthContext";
-import { LayoutDashboard, DoorOpen, UsersRound, RefreshCw } from "lucide-react";
-import brandMark from "../../../../assets/brand-mark.png";
+import { RefreshCw } from "lucide-react";
 
 import {
     addManagerUnit,
@@ -19,11 +17,10 @@ import {
 import "../../styles/ResidentApprovals.css";
 import "../../styles/ManageUnits.css";
 
-function ManageUnits() {
-
-    const { user, logout } = useAuth();
-
-    const navigate = useNavigate();
+function ManageUnits({ initialFloor = "" }) {
+    const { items: buildings, loading: floorsLoading, error: floorError, refresh: reloadFloors } =
+        useManagerList(listBuildingRows, "Could not load floors.");
+    const floors = new Map(buildings.filter(row => row.floorId !== null).map(row => [row.floorId, row]));
 
     const { items: units, loading, error, setError, refresh: loadUnits } =
         useManagerList(getManagerUnits, "Unable to load units.");
@@ -37,26 +34,10 @@ function ManageUnits() {
     const [editingUnitId, setEditingUnitId] = useState(null);
 
     const [form, setForm] = useState({
-        floorId: "",
+        floorId: initialFloor,
         unitNumber: "",
         unitType: "STANDARD"
     });
-
-    // ======================================
-    // LOAD UNITS
-    // ======================================
-
-    // ======================================
-    // LOGOUT
-    // ======================================
-
-    const handleLogout = () => {
-
-        logout();
-
-        navigate("/login", { replace: true });
-
-    };
 
     // ======================================
     // FORM INPUT HANDLING
@@ -80,7 +61,7 @@ function ManageUnits() {
     const resetForm = () => {
 
         setForm({
-            floorId: "",
+            floorId: initialFloor,
             unitNumber: "",
             unitType: "STANDARD"
         });
@@ -103,9 +84,9 @@ function ManageUnits() {
 
         const floorId = Number(form.floorId);
 
-        if (!Number.isInteger(floorId) || floorId <= 0) {
+        if (!floors.has(floorId)) {
 
-            setError("Please enter a valid Floor ID.");
+            setError("Choose a floor from one of your managed properties.");
 
             return;
 
@@ -322,139 +303,9 @@ function ManageUnits() {
     // ======================================
 
     return (
-
-        <div className="manager-dashboard">
-
-            {/* SIDEBAR */}
-
-            <aside className="manager-sidebar">
-
-                <div className="manager-brand">
-
-                    <img className="manager-brand-mark" src={brandMark} alt="Fixora brand mark" />
-
-                    <div>
-                        <strong>FIXORA</strong>
-                        <small>HOSTEL MANAGEMENT</small>
-                    </div>
-
-                </div>
-
-                <div className="manager-sidebar-label">
-                    WORKSPACE
-                </div>
-
-                <Link
-                    className="manager-nav-item"
-                    to="/manager/dashboard"
-                >
-                    <LayoutDashboard size={18} /> Overview
-                </Link>
-
-                <Link
-                    className="manager-nav-item active"
-                    to="/manager/units"
-                >
-                    <DoorOpen size={18} /> Manage Units
-                </Link>
-
-                <Link
-                    className="manager-nav-item"
-                    to="/manager/residents/approvals"
-                >
-                    <UsersRound size={18} /> Resident Applications
-                </Link>
-
-                <div className="manager-sidebar-bottom">
-
-                    <div className="manager-profile-avatar">
-                        {(user?.firstName?.[0] || "M").toUpperCase()}
-                    </div>
-
-                    <div className="manager-profile-details">
-
-                        <strong>
-                            {user?.firstName || "Manager"}
-                        </strong>
-
-                        <small>
-                            Property Manager
-                        </small>
-
-                    </div>
-
-                    <button
-                        className="manager-logout-button"
-                        onClick={handleLogout}
-                    >
-                        Logout
-                    </button>
-
-                </div>
-
-            </aside>
-
-            {/* MAIN CONTENT */}
-
-            <main className="manager-main">
-
-                <header className="manager-topbar">
-
-                    <div>
-
-                        <p className="manager-breadcrumb">
-                            Workspace / Manage Units
-                        </p>
-
-                        <h1>
-                            Manage Units
-                        </h1>
-
-                    </div>
-
-                    <div className="manager-topbar-user">
-
-                        <span className="manager-online-dot"></span>
-
-                        {user?.firstName} {user?.lastName}
-
-                    </div>
-
-                </header>
-
-                <section className="manager-page-content">
-
-                    {/* WELCOME */}
-
-                    <div className="manager-welcome">
-
-                        <div>
-
-                            <p className="manager-eyebrow">
-                                PROPERTY MANAGEMENT
-                            </p>
-
-                            <h2>
-                                Your Units
-                            </h2>
-
-                            <p>
-                                View and manage units in your assigned properties.
-                            </p>
-
-                        </div>
-
-                        <button
-                            className="manager-refresh-button"
-                            onClick={loadUnits}
-                            disabled={loading}
-                        >
-                            <RefreshCw size={17} /> {loading ? "Refreshing..." : "Refresh"}
-                        </button>
-
-                    </div>
-
-                    {/* MESSAGES */}
+        <>
+            <button className="fx-button secondary" onClick={loadUnits} disabled={loading}><RefreshCw size={17} /> Refresh rooms</button>
+            {/* MESSAGES */}
 
                     {error && (
 
@@ -471,6 +322,9 @@ function ManageUnits() {
                         </div>
 
                     )}
+
+                    {floorError && <p role="alert">{floorError} <button type="button" onClick={reloadFloors}>Retry</button></p>}
+                    {!floorsLoading && !floorError && !floors.size && <p>Add a block with floors before adding a room.</p>}
 
                     {/* ADD / EDIT FORM */}
 
@@ -503,17 +357,14 @@ function ManageUnits() {
 
                             <label>
 
-                                Floor ID
+                                Floor
 
-                                <input
-                                    type="number"
-                                    name="floorId"
-                                    min="1"
-                                    value={form.floorId}
-                                    onChange={handleChange}
-                                    placeholder="e.g. 1"
-                                    required
-                                />
+                                <select name="floorId" value={form.floorId} onChange={handleChange} required disabled={floorsLoading || !floors.size}>
+                                    <option value="">Select a floor</option>
+                                    {[...floors.values()].map(row => <option key={row.floorId} value={row.floorId}>
+                                        {row.property} · {row.building} · {row.floor}
+                                    </option>)}
+                                </select>
 
                             </label>
 
@@ -553,7 +404,7 @@ function ManageUnits() {
                                 <button
                                     className="unit-add-button"
                                     type="submit"
-                                    disabled={submitting}
+                                    disabled={submitting || floorsLoading || !floors.size}
                                 >
                                     {submitting
                                         ? "Saving..."
@@ -579,7 +430,7 @@ function ManageUnits() {
                         </form>
 
                         <p className="unit-form-hint">
-                            Use the Floor ID belonging to one of your assigned properties.
+                            Choose a floor in one of your assigned properties.
                         </p>
 
                     </section>
@@ -761,14 +612,9 @@ function ManageUnits() {
 
                     </section>
 
-                </section>
 
-            </main>
-
-        </div>
-
+        </>
     );
-
 }
 
 export default ManageUnits;

@@ -1,28 +1,75 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Building2, DoorOpen, Plus, UsersRound } from "lucide-react";
-import { useManagerData } from "../../context/ManagerContext";
-import { Action, Badge, Card, EmptyState, Field, HelpPanel, Page } from "../../components/ManagerUI";
+import { useManagerList } from "../../hooks/useManagerList";
+import { Action, Badge, Card, EmptyState, Page } from "../../components/ManagerUI";
+import { groupBuildings, listBuildingRows } from "../../services/buildingService";
+import ManageUnits from "./ManageUnits";
 
 export default function ManageBuildings() {
-  const { data, update } = useManagerData();
-  const [selected, setSelected] = useState(data.blocks[0]?.id);
-  const [floor, setFloor] = useState(1);
-  const [addingRoom, setAddingRoom] = useState(false);
-  const [roomNumber, setRoomNumber] = useState("");
-  const [selectedRoom, setSelectedRoom] = useState(null);
-  const block = data.blocks.find(item => item.id === selected);
-  const rooms = block ? [...Array.from({ length: Math.ceil(block.rooms / block.floors) }, (_, index) => `${floor * 100 + index + 1}`), ...(block.extraRooms || []).filter(number => Number(number[0]) === floor)] : [];
-  const roomResident = number => data.residents.find(item => item.block === block?.name && item.room.replace(/^R/, "") === number && item.status === "Active");
-  const roomTickets = number => data.tickets.filter(ticket => ticket.location.includes(number) && !["Closed", "Resolved"].includes(ticket.status));
-  function addRoom(event) { event.preventDefault(); const number = roomNumber.trim(); if (!number || rooms.includes(number) || Number(number[0]) !== floor) return; update("blocks", items => items.map(item => item.id === selected ? { ...item, extraRooms: [...(item.extraRooms || []), number] } : item)); setRoomNumber(""); setAddingRoom(false); }
+  const [params] = useSearchParams();
+  if (params.get("view") === "rooms") return <Page title="Buildings & Rooms" subtitle="Manage rooms in your assigned properties"
+    action={<Action to="/manager/buildings" variant="secondary">Back to buildings</Action>}>
+    <ManageUnits key={params.get("floor")} initialFloor={params.get("floor") || ""} />
+  </Page>;
+  return <BuildingsOverview key={params.get("block")} initialBlock={params.get("block")} />;
+}
 
-  return <Page title="Buildings & Rooms" subtitle="Find a building, choose a floor, then inspect a room" action={<Action to="/manager/buildings/new" icon={Plus}>Add Block</Action>}>
-    <HelpPanel title="Find a room in three steps">Select a building, choose its floor, then select a room to see its resident and open repairs.</HelpPanel>
-    <div className="fx-grid four">{data.blocks.map(item => <button key={item.id} className={`fx-block-card ${selected === item.id ? "selected" : ""}`} onClick={() => { setSelected(item.id); setFloor(1); setSelectedRoom(null); }} aria-pressed={selected === item.id}><h2>{item.name}</h2><p><Building2 size={17}/> {item.floors} floors</p><p><DoorOpen size={17}/> {item.rooms + (item.extraRooms?.length || 0)} rooms</p><p><UsersRound size={17}/> {data.residents.filter(resident => resident.block === item.name && resident.status === "Active").length} active residents</p><Badge tone="red">{data.tickets.filter(ticket => ticket.block === item.name && !["Closed", "Resolved"].includes(ticket.status)).length} open repairs</Badge></button>)}</div>
-    {block && <div className="fx-grid detail"><Card title={`${block.name} rooms`} action={<Action variant="subtle" icon={Plus} onClick={() => setAddingRoom(true)}>Add Room</Action>}>
-      <div className="fx-tabs" role="tablist" aria-label="Floors">{Array.from({ length: block.floors }, (_, i) => i + 1).map(number => <button role="tab" aria-selected={floor === number} className={floor === number ? "active" : ""} key={number} onClick={() => { setFloor(number); setSelectedRoom(null); }}>Floor {number}</button>)}</div>
-      {addingRoom && <form className="fx-inline-form" onSubmit={addRoom}><Field label={`New room number on floor ${floor}`} value={roomNumber} onChange={setRoomNumber} required placeholder={`e.g. ${floor}09`} pattern={`^${floor}[0-9]{2,}$`}/><Action type="submit">Save Room</Action><Action variant="secondary" onClick={() => setAddingRoom(false)}>Cancel</Action></form>}
-      <div className="fx-room-grid">{rooms.map(number => { const resident = roomResident(number); const open = roomTickets(number).length; return <button type="button" className={`fx-room ${selectedRoom === number ? "selected" : ""}`} key={number} onClick={() => setSelectedRoom(number)} aria-pressed={selectedRoom === number}><DoorOpen size={21}/><h3>Room {number}</h3><strong className={resident ? "fx-text-green" : "fx-text-gray"}>{resident ? "Occupied" : "Vacant"}</strong><p>{resident?.name || "Ready for a resident"}</p><small>{open} open {open === 1 ? "repair" : "repairs"}</small></button>; })}</div>
-    </Card><Card title={selectedRoom ? `Room ${selectedRoom}` : "Room details"}>{selectedRoom ? <><div className="fx-room-detail"><DoorOpen size={38}/><h3>{roomResident(selectedRoom) ? "Occupied room" : "Vacant room"}</h3><p>{roomResident(selectedRoom)?.name || "No resident is assigned to this room."}</p></div><hr/><h3>Open repairs</h3>{roomTickets(selectedRoom).length ? roomTickets(selectedRoom).map(ticket => <div className="fx-calendar-job" key={ticket.id}><strong>{ticket.title}</strong><small>Ticket #{ticket.id}</small><Badge>{ticket.status}</Badge><Action to={`/manager/tickets/${ticket.id}`} variant="secondary">View ticket</Action></div>) : <p className="fx-muted">No open repairs for this room.</p>}</> : <EmptyState title="Choose a room" description="Select a room on the left to see who lives there and what needs attention."/>}</Card></div>}
+function BuildingsOverview({ initialBlock }) {
+  const { items, loading, error, refresh } = useManagerList(listBuildingRows, "Could not load buildings.");
+  const [buildingId, setBuildingId] = useState(Number(initialBlock));
+  const [floorId, setFloorId] = useState(null);
+  const [roomId, setRoomId] = useState(null);
+  const buildings = groupBuildings(items);
+  const building = buildings.find(item => item.id === buildingId) || buildings[0];
+  const floors = building ? [...building.floors.values()] : [];
+  const floor = floors.find(item => item.id === floorId) || floors[0];
+  const room = floor?.rooms.find(item => item.roomId === roomId);
+
+  return <Page title="Buildings & Rooms" subtitle="View floors, room availability, and current maintenance"
+    action={<div className="fx-actions">
+      <Action to="/manager/buildings?view=rooms" variant="secondary">Manage Rooms</Action>
+      <Action to="/manager/buildings/new" icon={Plus}>Add Block</Action>
+    </div>}>
+    {loading && <p role="status">Loading buildings…</p>}
+    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    {!loading && !error && !buildings.length && <Card><EmptyState title="No buildings yet"
+      description="Add a block to register floors and rooms at one of your properties." /></Card>}
+    <div className="fx-grid four">{buildings.map(item => {
+      const rooms = [...item.floors.values()].flatMap(itemFloor => itemFloor.rooms);
+      const residents = new Set(rooms.filter(r => r.roomStatus === "Occupied").map(r => r.residentId));
+      const open = rooms.reduce((total, r) => total + r.openTickets, 0);
+      return <button type="button" key={item.id} className={"fx-block-card" + (building?.id === item.id ? " selected" : "")}
+        onClick={() => { setBuildingId(item.id); setFloorId(null); setRoomId(null); }}
+        aria-pressed={building?.id === item.id}>
+        <h2>{item.name}</h2><small>{item.property}{item.code && " · " + item.code}</small>
+        <p><Building2 size={17} /> {item.floors.size} floors</p>
+        <p><DoorOpen size={17} /> {rooms.length} rooms</p>
+        <p><UsersRound size={17} /> {residents.size} residents</p>
+        <Badge tone={open ? "red" : "green"}>{open} open tickets</Badge>
+      </button>;
+    })}</div>
+    {building && <div className="fx-grid detail">
+      <Card title={building.name + " · Floors & Rooms"} action={floor && <Action
+        to={"/manager/buildings?view=rooms&floor=" + floor.id} variant="secondary" icon={Plus}>Add Room</Action>}>
+        {building.notes && <p>{building.notes}</p>}
+        <div className="fx-tabs" aria-label="Floors">{floors.map(item => <button type="button"
+          className={item.id === floor?.id ? "active" : ""} key={item.id} aria-pressed={item.id === floor?.id}
+          onClick={() => { setFloorId(item.id); setRoomId(null); }}>{item.name}</button>)}</div>
+        {!floor || !floor.rooms.length ? <p>No rooms on this floor yet.</p>
+          : <div className="fx-room-grid">{floor.rooms.map(item => <button type="button" key={item.roomId}
+            className={"fx-room" + (roomId === item.roomId ? " selected" : "")}
+            onClick={() => setRoomId(item.roomId)} aria-pressed={roomId === item.roomId}>
+            <DoorOpen size={21} /><h3>Room {item.room}</h3><strong>{item.roomStatus}</strong>
+            {item.resident && <p>{item.resident}</p>}<small>{item.openTickets} open tickets</small>
+          </button>)}</div>}
+      </Card>
+      <Card title={room ? "Room " + room.room : "Room details"}>{room ? <>
+        <p>{building.property} · {building.name} · {floor.name}</p>
+        <p>{room.roomStatus}{room.roomType && " · " + room.roomType}</p>
+        <p>{room.resident || "No resident assigned"}</p>
+        <p>{room.openTickets} open tickets</p>
+      </> : <EmptyState title="Choose a room" description="Select a room to see who lives there and how many tickets are open." />}</Card>
+    </div>}
   </Page>;
 }
