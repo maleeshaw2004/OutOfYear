@@ -4,7 +4,7 @@ import { useManagerList } from "../../manager/hooks/useManagerList";
 import { ResidentLoad, ResidentStatus } from "../ResidentShared";
 import { localDate, statusLabels } from "../residentDisplay";
 import { createMaintenanceTicket, getMyMaintenanceTickets } from "../services/residentMaintenanceService";
-import { getActivity, getCategories, getFeedback, getPhoto, getProperties, getSimilar, rateRepair, reopenRepair, residentError } from "../services/residentPortalService";
+import { getActivity, getCategories, getFeedback, getPhoto, getProperties, getSimilar, residentError } from "../services/residentPortalService";
 import { addComment, getComments } from "../services/residentPortalService";
 
 export function ResidentTickets() {
@@ -176,9 +176,6 @@ function TicketDetail({ id }) {
   const feedback = useManagerList(loadFeedback, "Unable to load technician feedback.");
   const comments = useManagerList(loadComments, "Unable to load ticket comments.");
   const [draft, setDraft] = useState("");
-  const [rating, setRating] = useState("");
-  const [comment, setComment] = useState("");
-  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -247,21 +244,11 @@ function TicketDetail({ id }) {
         <ResidentLoad source={feedback} empty="No feedback submitted yet."><ul className="rp-list">{feedback.items.map(item => <li key={item.id}>
           <div>{item.technician} · {item.rating}/5<p>{item.comment}</p></div>
         </li>)}</ul></ResidentLoad>
-        {ticket.ticketStatus === "COMPLETED" && ticket.technicianId && !feedback.loading && !feedback.error && !feedback.items.some(item => item.currentRepair) && <form onSubmit={e => {
-          e.preventDefault(); save(() => rateRepair(id, { rating: Number(rating), comment }), "Feedback submitted.", () => { setRating(""); setComment(""); });
-        }}><fieldset disabled={busy} className="rp-form">
-          <label>Rating<select required value={rating} onChange={e => setRating(e.target.value)}><option value="">Choose a rating</option>
-            {[1, 2, 3, 4, 5].map(value => <option key={value} value={value}>{value} out of 5</option>)}
-          </select></label>
-          <label className="rp-wide">Comment (optional)<textarea maxLength={1000} value={comment} onChange={e => setComment(e.target.value)} /></label>
-          <button className="rp-primary">Send feedback</button>
-        </fieldset></form>}
+        {ticket.ticketStatus === "COMPLETED" && ticket.technicianId && !feedback.loading && !feedback.error && !feedback.items.some(item => item.currentRepair) &&
+          <Link className="rp-primary" to={"/resident/tickets/" + id + "/feedback"}>Rate your repair</Link>}
       </section>}
       {ticket.ticketStatus === "COMPLETED" && <section className="rp-card"><h2>Request reassignment</h2><p>Tell your property manager what still needs fixing.</p>
-        <form onSubmit={e => { e.preventDefault(); save(() => reopenRepair(id, reason.trim()), "Reassignment requested. The ticket is open again.", () => setReason("")); }}>
-          <fieldset disabled={busy} className="rp-form"><label className="rp-wide">Reason<textarea required maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></label>
-            <button className="rp-primary" disabled={!reason.trim()}>Reopen ticket</button></fieldset>
-        </form>
+        <Link className="rp-primary" to={"/resident/tickets/" + id + "/reassign"}>Request reassignment</Link>
       </section>}
     </> : <p>Ticket not found.</p>}</ResidentLoad>
   </>;

@@ -5,6 +5,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useManagerList } from "../../manager/hooks/useManagerList";
 import { ResidentLoad } from "../ResidentShared";
 import { localDate } from "../residentDisplay";
+import ResidentPreferences from "./ResidentPreferences";
 import { changePassword, getNotices, getNotifications, getProfile, getProperties, markRead, residentError, saveProfile } from "../services/residentPortalService";
 
 export function ResidentNotices() {
@@ -128,7 +129,7 @@ function ProfileForm({ profile }) {
     <li><Link to="/resident/accommodation">My accommodation →</Link>
       <ResidentLoad source={properties} empty="Awaiting room approval."><p>{properties.items[0]?.propertyName} · Room {properties.items[0]?.unitNumber}</p></ResidentLoad></li>
     <li><Link to="/resident/notifications">Notifications →</Link></li>
-  </ul><button onClick={logout}>Sign out</button></section></div></>;
+  </ul><ResidentPreferences /><button onClick={logout}>Sign out</button></section></div></>;
 }
 
 function PasswordForm() {

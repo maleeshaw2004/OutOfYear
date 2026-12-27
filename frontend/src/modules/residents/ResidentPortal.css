@@ -81,6 +81,10 @@
 .rp-profile-banner small { color: #d9f3e9; }
 .rp-card h2 + form { margin-top: 14px; }
 .rp-password-form { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+.tech-stars { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 8px; border: 1px solid #d8e9e2; }
+.tech-stars label { justify-items: center; }
+.tech-stars input { width: auto; }
+.tech-stars span { color: #9d6500; font-size: 1.6rem; }
 @media (max-width: 760px) {
   .rp-shell { display: block; }
   .rp-sidebar { position: static; min-height: auto; gap: 10px; }
