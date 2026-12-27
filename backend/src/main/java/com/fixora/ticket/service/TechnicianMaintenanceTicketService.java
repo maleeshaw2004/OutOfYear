@@ -63,7 +63,10 @@ public class TechnicianMaintenanceTicketService {
 
         newStatus = newStatus.trim().toUpperCase();
 
-        if (!List.of("IN_PROGRESS", "COMPLETED").contains(newStatus)) {
+        if ("COMPLETED".equals(newStatus)) {
+            throw new IllegalArgumentException("Submit the completed repair for manager review.");
+        }
+        if (!"IN_PROGRESS".equals(newStatus)) {
             throw new IllegalArgumentException(
                     "Invalid ticket status."
             );
@@ -86,28 +89,14 @@ public class TechnicianMaintenanceTicketService {
 
         String currentStatus = ticket.getTicketStatus();
 
-        if ("IN_PROGRESS".equals(newStatus)) {
-
-            if (!"ASSIGNED".equals(currentStatus)) {
-                throw new IllegalArgumentException(
-                        "Only ASSIGNED tickets can be started."
-                );
-            }
-
-        } else if ("COMPLETED".equals(newStatus)) {
-
-            if (!"IN_PROGRESS".equals(currentStatus)) {
-                throw new IllegalArgumentException(
-                        "Only IN_PROGRESS tickets can be completed."
-                );
-            }
+        if (!"ASSIGNED".equals(currentStatus)) {
+            throw new IllegalArgumentException("Only assigned tickets can be started.");
         }
 
         ticket.setTicketStatus(newStatus);
 
         MaintenanceTicket savedTicket = ticketRepository.save(ticket);
-        activity.record(ticketId, technician.getId(),
-                "COMPLETED".equals(newStatus) ? "Completed the work" : "Started the work");
+        activity.record(ticketId, technician.getId(), "Started the work");
 
         // Notify manager when ticket status changes.
 
@@ -117,44 +106,10 @@ public class TechnicianMaintenanceTicketService {
         notification.setUser(ticket.getManager());
         notification.setTicket(savedTicket);
 
-        if ("IN_PROGRESS".equals(newStatus)) {
-
-            notification.setTitle("Maintenance Started");
-
-            notification.setMessage(
-                    "Technician "
-                    + technician.getFirstName()
-                    + " "
-                    + technician.getLastName()
-                    + " started maintenance ticket #"
-                    + ticket.getId()
-                    + ": "
-                    + ticket.getTitle()
-            );
-
-            notification.setNotificationType(
-                    "MAINTENANCE_TICKET_STARTED"
-            );
-
-        } else {
-
-            notification.setTitle("Maintenance Completed");
-
-            notification.setMessage(
-                    "Technician "
-                    + technician.getFirstName()
-                    + " "
-                    + technician.getLastName()
-                    + " completed maintenance ticket #"
-                    + ticket.getId()
-                    + ": "
-                    + ticket.getTitle()
-            );
-
-            notification.setNotificationType(
-                    "MAINTENANCE_TICKET_COMPLETED"
-            );
-        }
+        notification.setTitle("Maintenance Started");
+        notification.setMessage("Technician " + technician.getFirstName() + " " + technician.getLastName()
+                + " started maintenance ticket #" + ticket.getId() + ": " + ticket.getTitle());
+        notification.setNotificationType("MAINTENANCE_TICKET_STARTED");
 
         notificationRepository.save(notification);
 

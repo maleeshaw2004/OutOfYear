@@ -3,6 +3,7 @@ import api from "../../../lib/api";
 const path = "/manager/maintenance-tickets";
 const statusNames = {
   OPEN: "Open", ASSIGNED: "Assigned", IN_PROGRESS: "In Progress",
+  PENDING_REVIEW: "Pending Review",
   COMPLETED: "Resolved", CANCELLED: "Cancelled",
 };
 
@@ -34,6 +35,15 @@ export async function getTicket(id, signal) {
 export async function listTicketActivity(id) {
   const { data } = await api.get(path + "/" + id + "/activity");
   return data;
+}
+
+export async function listTicketReviews(id) {
+  const { data } = await api.get(path + "/" + id + "/reviews");
+  return data;
+}
+
+export function decideTicketReview(id, reviewId, request) {
+  return api.patch(path + "/" + id + "/reviews/" + reviewId, request);
 }
 
 export async function getTechnicians(id, signal) {

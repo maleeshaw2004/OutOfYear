@@ -7,6 +7,7 @@ import { ArrowRight, CalendarDays, ClipboardList, Droplets, Plus, UsersRound, Wr
 
 const statuses = {
   OPEN: "Open", ASSIGNED: "Assigned", IN_PROGRESS: "In Progress",
+  PENDING_REVIEW: "Pending Review",
   COMPLETED: "Resolved", CANCELLED: "Cancelled",
 };
 

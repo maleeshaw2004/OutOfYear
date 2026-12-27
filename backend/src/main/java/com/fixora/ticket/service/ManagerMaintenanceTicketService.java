@@ -312,6 +312,9 @@ public class ManagerMaintenanceTicketService {
     @Transactional
     public void archiveTicket(User manager, Long id) {
         MaintenanceTicket ticket = lockManagerTicket(manager, id);
+        if ("PENDING_REVIEW".equals(ticket.getTicketStatus())) {
+            throw new IllegalArgumentException("Review the technician's submission before archiving this ticket.");
+        }
         if (isOpenWork(ticket)) ticket.setTicketStatus("CANCELLED");
         ticket.setArchivedAt(Instant.now());
         activity.record(id, manager.getId(), "Archived the ticket");

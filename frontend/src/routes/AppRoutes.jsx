@@ -10,6 +10,7 @@ import ResidentRegister from "../modules/residents/ResidentRegister";
 import ProtectedRoute from "./ProtectedRoute";
 import managerRoutes from "./ManagerRoutes";
 import adminRoutes from "./AdminRoutes";
+import technicianRoutes from "./TechnicianRoutes";
 
 function AppRoutes() {
 
@@ -22,8 +23,8 @@ function AppRoutes() {
                 element={<Navigate to="/manager/login" replace />}
             />
             <Route path="/admin/login" element={<Login key="admin" portal="admin" />} />
-            <Route path="/manager/login" element={<Login key="manager" portal="manager" adminAvailable />} />
-            <Route path="/login/community" element={<Login key="community" portal="community" adminAvailable />} />
+            <Route path="/manager/login" element={<Login key="manager" portal="manager" adminAvailable technicianAvailable />} />
+            <Route path="/login/community" element={<Login key="community" portal="community" adminAvailable technicianAvailable />} />
 
             <Route
                 path="/register/manager"
@@ -37,6 +38,7 @@ function AppRoutes() {
 
             {managerRoutes}
             {adminRoutes}
+            {technicianRoutes}
 
             {/* Resident Dashboard */}
 
