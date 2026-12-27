@@ -106,6 +106,7 @@ public class TechnicianWorkspaceController {
     private List<Map<String, Object>> listLeave(String field, long id) {
         return db.queryForList("""
                 SELECT r.id,r.kind,r.starts_on AS "startsOn",r.ends_on AS "endsOn",r.reason,r.status,
+                       r.document IS NOT NULL AS "hasDocument",
                        p.property_name AS property,concat_ws(' ',u.first_name,u.last_name) AS technician
                 FROM technician_leave_requests r JOIN properties p ON p.id=r.property_id
                 JOIN users u ON u.id=r.technician_id WHERE

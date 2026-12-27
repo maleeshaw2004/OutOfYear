@@ -7,6 +7,7 @@ import com.fixora.ticket.service.MaintenanceTicketService;
 import com.fixora.ticket.controller.TicketEvidenceController;
 import com.fixora.ticket.controller.TicketReviewController;
 import com.fixora.technician.TechnicianWorkspaceController;
+import com.fixora.technician.MaintenanceFollowupController;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ class ResidentBackendIntegrationTest {
     @Autowired ManagerAssetsService assets;
     @Autowired ResidentPortalService resident;
     @Autowired TechnicianWorkspaceController workspace;
+    @Autowired MaintenanceFollowupController followup;
     @Autowired TicketEvidenceController evidence;
     @Autowired TicketReviewController reviews;
 
@@ -79,6 +81,11 @@ class ResidentBackendIntegrationTest {
         workspace.hold(techUser, ticket, new TechnicianWorkspaceController.Hold("Parts shortage", "Waiting for part"));
         assertEquals("Parts shortage", workspace.holdDetails(techUser, ticket).get("reason"));
         workspace.resume(techUser, ticket);
+        followup.request(techUser, ticket, new MaintenanceFollowupController.Part("Seal", 2, "Pump repair"));
+        long partId = ((Number) followup.parts(managerUser, "manager", ticket).get(0).get("id")).longValue();
+        assertTrue(followup.parts(users.findById(otherManager).orElseThrow(), "manager", ticket).isEmpty());
+        followup.decide(managerUser, ticket, partId, new MaintenanceFollowupController.Decision("APPROVED"));
+        assertEquals("APPROVED", followup.parts(techUser, "technician", ticket).get(0).get("status"));
 
         var png = java.util.Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZlkAAAAASUVORK5CYII=");
         var photo = new MockMultipartFile("photo", "repair.png", "image/png", png);
@@ -104,6 +111,11 @@ class ResidentBackendIntegrationTest {
         var tomorrow = LocalDate.now(ZoneId.of("Asia/Colombo")).plusDays(1);
         var leave = new TechnicianWorkspaceController.Leave(property, "PERSONAL", tomorrow, tomorrow.plusDays(1), "Personal leave.");
         long requestId = workspace.requestLeave(techUser, leave).get("id");
+        var document = new MockMultipartFile("document", "leave.png", "image/png", png);
+        followup.upload(techUser, requestId, document);
+        assertArrayEquals(png, followup.download(managerUser, "manager", requestId).getBody());
+        assertThrows(ResponseStatusException.class,
+                () -> followup.download(users.findById(otherManager).orElseThrow(), "manager", requestId));
         assertThrows(ResponseStatusException.class, () -> workspace.requestLeave(techUser, leave));
         workspace.decideLeave(managerUser, requestId, new TechnicianWorkspaceController.Decision("APPROVED"));
         assertEquals("APPROVED", workspace.leave(techUser).get(0).get("status"));
