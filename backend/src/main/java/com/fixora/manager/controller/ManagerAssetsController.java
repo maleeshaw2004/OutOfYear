@@ -2,6 +2,7 @@ package com.fixora.manager.controller;
 
 import com.fixora.entity.User;
 import com.fixora.manager.service.ManagerAssetsService;
+import com.fixora.ticket.service.MaintenanceTicketService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,9 +13,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/manager/assets")
 public class ManagerAssetsController {
     private final ManagerAssetsService assets;
+    private final MaintenanceTicketService tickets;
 
-    public ManagerAssetsController(ManagerAssetsService assets) {
+    public ManagerAssetsController(ManagerAssetsService assets, MaintenanceTicketService tickets) {
         this.assets = assets;
+        this.tickets = tickets;
     }
 
     @GetMapping
@@ -68,6 +71,28 @@ public class ManagerAssetsController {
         boolean manager = auth.getAuthorities().stream()
                 .anyMatch(role -> "ROLE_PROPERTY_MANAGER".equals(role.getAuthority()));
         return manager && user.isActive() && "ACTIVE".equals(user.getAccountStatus()) ? user : null;
+    }
+
+    @GetMapping("/{id}/tickets")
+    public ResponseEntity<?> linkedTickets(Authentication auth, @PathVariable long id) {
+        User manager = activeManager(auth);
+        if (manager == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(assets.linkedTickets(manager.getId(), id));
+    }
+
+    @PostMapping("/{id}/tickets")
+    public ResponseEntity<?> createTicket(Authentication auth, @PathVariable long id,
+                                          @RequestBody MaintenanceTicketService.AssetTicket request) {
+        User manager = activeManager(auth);
+        if (manager == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(tickets.createAssetTicket(manager, id, request));
+    }
+
+    @GetMapping("/{id}/ticket-options")
+    public ResponseEntity<?> ticketOptions(Authentication auth, @PathVariable long id) {
+        User manager = activeManager(auth);
+        if (manager == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(assets.ticketOptions(manager.getId(), id));
     }
 
     public record PhotoRequest(String photo) {}

@@ -6,7 +6,9 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -138,6 +140,43 @@ public class ManagerAssetsService {
     public record ServiceEntry(long id, LocalDate servicedOn, String notes, LocalDate nextServiceOn) {}
 
     public record ServiceRequest(LocalDate servicedOn, String notes, LocalDate nextServiceOn) {}
+
+    public List<Map<String, Object>> linkedTickets(long manager, long asset) {
+        long building = managedBuilding(manager, asset);
+        return jdbc.queryForList("""
+                SELECT t.id, t.title, t.ticket_status AS status, t.created_at AS "createdAt"
+                FROM maintenance_tickets t JOIN facility_assets a ON a.id=t.asset_id
+                JOIN buildings b ON b.id=a.building_id JOIN customer_property cp ON cp.property_id=b.property_id
+                WHERE a.id=? AND a.building_id=? AND cp.manager_id=? AND t.archived_at IS NULL
+                ORDER BY t.created_at DESC, t.id DESC
+                """, asset, building, manager);
+    }
+
+    public Map<String, Object> ticketOptions(long manager, long asset) {
+        long building = managedBuilding(manager, asset);
+        return Map.of("residents", jdbc.queryForList("""
+                SELECT rp.resident_id AS "residentId", u.id AS "unitId", u.unit_number AS room,
+                       concat_ws(' ', r.first_name,r.last_name) AS name
+                FROM resident_property rp JOIN users r ON r.id=rp.resident_id
+                JOIN units u ON u.id=rp.unit_id JOIN floors f ON f.id=u.floor_id
+                JOIN buildings b ON b.id=f.building_id AND b.property_id=rp.property_id
+                JOIN customer_property cp ON cp.property_id=b.property_id
+                WHERE b.id=? AND cp.manager_id=? AND rp.application_status='APPROVED'
+                  AND r.is_active AND r.account_status='ACTIVE'
+                ORDER BY u.unit_number, name
+                """, building, manager),
+                "categories", jdbc.queryForList("SELECT name FROM maintenance_categories WHERE active ORDER BY lower(name)", String.class));
+    }
+
+    private long managedBuilding(long manager, long asset) {
+        var buildings = jdbc.queryForList("""
+                SELECT a.building_id FROM facility_assets a JOIN buildings b ON b.id=a.building_id
+                JOIN customer_property cp ON cp.property_id=b.property_id
+                WHERE a.id=? AND cp.manager_id=?
+                """, Long.class, asset, manager);
+        if (buildings.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset not found.");
+        return buildings.get(0);
+    }
 
     private String warranty(LocalDate expiry, LocalDate today) {
         if (expiry == null) return "Not recorded";
