@@ -100,13 +100,13 @@ function Report({ report }) {
 
   return <>
     {isTicketReport && <Card title="Filter repair tickets">
-      <div className="fx-detail-grid">
-        <label>Property <select value={property} onChange={event => setProperty(event.target.value)}>
+      <div className="fx-form-grid">
+        <label className="fx-field">Property <select value={property} onChange={event => setProperty(event.target.value)}>
           <option value="">All properties</option>
           {[...properties].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select></label>
-        <label>Due from <input type="date" value={from} onChange={event => setFrom(event.target.value)} /></label>
-        <label>Due through <input type="date" value={to} onChange={event => setTo(event.target.value)} /></label>
+        <label className="fx-field">Due from <input type="date" value={from} onChange={event => setFrom(event.target.value)} /></label>
+        <label className="fx-field">Due through <input type="date" value={to} onChange={event => setTo(event.target.value)} /></label>
       </div>
       {invalidRange && <p role="alert">The end date must be on or after the start date.</p>}
     </Card>}
