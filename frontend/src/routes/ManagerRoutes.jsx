@@ -1,6 +1,5 @@
 import { Navigate, Outlet, Route } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
-import { ManagerDataProvider } from "../modules/manager/context/ManagerContext";
 import { ManagerLayout } from "../modules/manager/layouts/ManagerLayout";
 import ManagerDashboard from "../modules/manager/pages/dashboard/ManagerDashboard";
 import ManageTickets from "../modules/manager/pages/tickets/ManageTickets";
@@ -23,7 +22,7 @@ import ManagerReports from "../modules/manager/pages/reports/ManagerReports";
 import ManagerSettings from "../modules/manager/pages/settings/ManagerSettings";
 
 export default (
-  <Route element={<ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}><ManagerDataProvider><Outlet /></ManagerDataProvider></ProtectedRoute>}>
+  <Route element={<ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}><Outlet /></ProtectedRoute>}>
     <Route path="/dashboard" element={<Navigate to="/manager/dashboard" replace />} />
     <Route path="/manager/units" element={<Navigate to="/manager/buildings?view=rooms" replace />} />
     <Route path="/manager/residents/approvals" element={<Navigate to="/manager/residents?view=approvals" replace />} />

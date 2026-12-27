@@ -104,6 +104,9 @@ public class SecurityConfig {
                 ).permitAll()
 
                 .requestMatchers("/api/admin", "/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/manager/**").hasRole("PROPERTY_MANAGER")
+                .requestMatchers("/api/resident/**").hasRole("RESIDENT")
+                .requestMatchers("/api/technician/**").hasRole("TECHNICIAN")
 
                 // Other endpoints require authentication
                 .anyRequest().authenticated()
