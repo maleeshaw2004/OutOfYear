@@ -194,6 +194,19 @@ public class ManagerMaintenanceTicketService {
         if (!isAvailable(technician)) {
             throw new IllegalArgumentException("This technician is unavailable.");
         }
+        if (Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM technician_leave_requests
+                 WHERE technician_id=? AND status='APPROVED' AND starts_on<=?
+                   AND ends_on>=(now() AT TIME ZONE 'Asia/Colombo')::date)
+                """, Boolean.class, technicianId, request.dueDate()))) {
+            throw new IllegalArgumentException("The technician has approved leave before the due date.");
+        }
+        if (Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM repair_reassignment_requests
+                 WHERE ticket_id=? AND assigned_at IS NULL AND previous_technician_id=?)
+                """, Boolean.class, ticketId, technicianId))) {
+            throw new IllegalArgumentException("Choose a different technician for the unresolved repair.");
+        }
 
         ticket.setDueDate(request.dueDate());
         ticket.setPriority(request.priority());
@@ -214,6 +227,14 @@ public class ManagerMaintenanceTicketService {
         MaintenanceTicket savedTicket =
                 ticketRepository.save(ticket);
         activity.record(ticketId, manager.getId(), action + technician.getFirstName() + " " + technician.getLastName());
+        jdbc.update("UPDATE maintenance_tickets SET hold_reason=NULL,hold_notes=NULL,held_at=NULL WHERE id=?", ticketId);
+        if (jdbc.update("UPDATE repair_reassignment_requests SET assigned_at=now() WHERE ticket_id=? AND assigned_at IS NULL", ticketId) > 0) {
+            jdbc.update("""
+                    INSERT INTO notifications(user_id,ticket_id,title,message,notification_type)
+                    SELECT resident_id,id,'Repair reassigned',title,'MAINTENANCE_TECHNICIAN_UPDATE'
+                    FROM maintenance_tickets WHERE id=?
+                    """, ticketId);
+        }
 
         // Notify technician.
 
@@ -333,7 +354,7 @@ public class ManagerMaintenanceTicketService {
     }
 
     private boolean isOpenWork(MaintenanceTicket ticket) {
-        return List.of("OPEN", "ASSIGNED", "IN_PROGRESS").contains(ticket.getTicketStatus());
+        return List.of("OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD").contains(ticket.getTicketStatus());
     }
 
     private boolean isAvailable(User technician) {

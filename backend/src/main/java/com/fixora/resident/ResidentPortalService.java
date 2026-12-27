@@ -269,10 +269,13 @@ public class ResidentPortalService {
         var ticket = completedTicket(resident, id);
         if (ticket.get("technician_id") == null) throw new IllegalArgumentException("This ticket has no assigned technician.");
         var result = jdbc.query("""
-                INSERT INTO resident_repair_feedback(ticket_id,review_id,resident_id,technician_id,rating,comment)
-                VALUES (?, (SELECT max(id) FROM ticket_reviews WHERE ticket_id=? AND decision='APPROVED'), ?, ?, ?, ?)
+                INSERT INTO resident_repair_feedback(ticket_id,review_id,resident_id,technician_id,rating,comment,
+                    professionalism,quality,punctuality,communication)
+                VALUES (?, (SELECT max(id) FROM ticket_reviews WHERE ticket_id=? AND decision='APPROVED'), ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (ticket_id, review_id) DO NOTHING RETURNING id
-                """, (row, number) -> row.getLong(1), id, id, resident, ticket.get("technician_id"), form.rating(), comment);
+                """, (row, number) -> row.getLong(1), id, id, resident, ticket.get("technician_id"), form.rating(), comment,
+                optionalRating(form.professionalism()), optionalRating(form.quality()),
+                optionalRating(form.punctuality()), optionalRating(form.communication()));
         if (result.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Feedback was already submitted for this repair.");
         activity.record(id, resident, "Submitted technician feedback");
         notifyManager(id, "Resident feedback received");
@@ -281,7 +284,7 @@ public class ResidentPortalService {
     @Transactional
     public void reopen(long resident, long id, String value) {
         String reason = required(value, "Reason", 1000);
-        completedTicket(resident, id);
+        var ticket = completedTicket(resident, id);
         if (!Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM resident_property rp JOIN maintenance_tickets t
                     ON t.resident_id=rp.resident_id AND t.property_id=rp.property_id AND t.unit_id=rp.unit_id
@@ -289,6 +292,9 @@ public class ResidentPortalService {
                 """, Boolean.class, id))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You need an approved room assignment to reopen this ticket.");
         }
+        jdbc.update("""
+                INSERT INTO repair_reassignment_requests(ticket_id,previous_technician_id,reason) VALUES (?,?,?)
+                """, id, ticket.get("technician_id"), reason);
         jdbc.update("""
                 UPDATE maintenance_tickets SET ticket_status='OPEN', technician_id=NULL, due_date=NULL,
                     rejection_reason=NULL, assignment_note=NULL, estimated_minutes=NULL, updated_at=now() WHERE id=?
@@ -334,7 +340,13 @@ public class ResidentPortalService {
     }
 
     public record Profile(String firstName, String lastName, String email, String phone, String currentPassword) {}
-    public record Feedback(Integer rating, String comment) {}
+    private Integer optionalRating(Integer rating) {
+        if (rating != null && (rating < 1 || rating > 5)) throw new IllegalArgumentException("Ratings must be between 1 and 5.");
+        return rating;
+    }
+
+    public record Feedback(Integer rating, String comment, Integer professionalism, Integer quality,
+                           Integer punctuality, Integer communication) {}
     public record Preferences(String language, Boolean ticketAlerts, Boolean noticeAlerts) {}
     public record PasswordChange(String currentPassword, String newPassword) {}
 }

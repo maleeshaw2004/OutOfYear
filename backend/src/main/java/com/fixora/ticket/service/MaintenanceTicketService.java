@@ -342,7 +342,7 @@ public class MaintenanceTicketService {
         return jdbc.query("""
                 SELECT id, title, ticket_status FROM maintenance_tickets
                 WHERE resident_id=? AND unit_id=? AND lower(btrim(title))=lower(?)
-                  AND archived_at IS NULL AND ticket_status IN ('OPEN','ASSIGNED','IN_PROGRESS','PENDING_REVIEW')
+                  AND archived_at IS NULL AND ticket_status IN ('OPEN','ASSIGNED','IN_PROGRESS','ON_HOLD','PENDING_REVIEW')
                 ORDER BY created_at DESC, id DESC LIMIT 5
                 """, (row, index) -> new SimilarTicket(row.getLong(1), row.getString(2), row.getString(3)),
                 resident.getId(), unitId, title.strip());

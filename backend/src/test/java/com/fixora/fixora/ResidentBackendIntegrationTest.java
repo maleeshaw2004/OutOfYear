@@ -4,12 +4,18 @@ import com.fixora.manager.service.ManagerAssetsService;
 import com.fixora.repository.UserRepository;
 import com.fixora.resident.ResidentPortalService;
 import com.fixora.ticket.service.MaintenanceTicketService;
+import com.fixora.ticket.controller.TicketEvidenceController;
+import com.fixora.ticket.controller.TicketReviewController;
+import com.fixora.technician.TechnicianWorkspaceController;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.mock.web.MockMultipartFile;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -20,9 +26,12 @@ class ResidentBackendIntegrationTest {
     @Autowired MaintenanceTicketService tickets;
     @Autowired ManagerAssetsService assets;
     @Autowired ResidentPortalService resident;
+    @Autowired TechnicianWorkspaceController workspace;
+    @Autowired TicketEvidenceController evidence;
+    @Autowired TicketReviewController reviews;
 
     @Test
-    void verifiesAssetTicketAndResidentConversation() {
+    void verifiesAssetTicketAndResidentConversation() throws Exception {
         long manager = user("PROPERTY_MANAGER");
         long otherManager = user("PROPERTY_MANAGER");
         long residentId = user("RESIDENT");
@@ -60,6 +69,44 @@ class ResidentBackendIntegrationTest {
         assertTrue(resident.notifications(residentId).isEmpty());
         assertThrows(IllegalArgumentException.class, () -> resident.savePreferences(residentId,
                 new ResidentPortalService.Preferences("invalid", true, true)));
+
+        var techUser = users.findById(technician).orElseThrow();
+        var managerUser = users.findById(manager).orElseThrow();
+        var residentUser = users.findById(residentId).orElseThrow();
+        db.update("UPDATE maintenance_tickets SET ticket_status='ASSIGNED' WHERE id=?", ticket);
+        assertThrows(IllegalArgumentException.class,
+                () -> workspace.hold(techUser, ticket, new TechnicianWorkspaceController.Hold("Other reason", "")));
+        workspace.hold(techUser, ticket, new TechnicianWorkspaceController.Hold("Parts shortage", "Waiting for part"));
+        assertEquals("Parts shortage", workspace.holdDetails(techUser, ticket).get("reason"));
+        workspace.resume(techUser, ticket);
+
+        var png = java.util.Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZlkAAAAASUVORK5CYII=");
+        var photo = new MockMultipartFile("photo", "repair.png", "image/png", png);
+        evidence.upload(techUser, "technician", ticket, photo);
+        assertEquals(1, evidence.evidence(managerUser, "manager", ticket).size());
+        assertTrue(evidence.evidence(residentUser, "resident", ticket).isEmpty());
+        assertThrows(ResponseStatusException.class,
+                () -> evidence.evidence(users.findById(otherManager).orElseThrow(), "manager", ticket));
+
+        reviews.submit(techUser, ticket, new TicketReviewController.ReviewForm("Replaced failed part.", null));
+        long review = ((Number) reviews.list(managerUser, ticket).get(0).get("id")).longValue();
+        reviews.decide(managerUser, ticket, review, new TicketReviewController.ReviewForm("", "APPROVED"));
+        resident.rate(residentId, ticket, new ResidentPortalService.Feedback(4, "Repair tested", 5, 4, null, null));
+        evidence.upload(residentUser, "resident", ticket, photo);
+        resident.reopen(residentId, ticket, "Leak returned.");
+        assertEquals("Leak returned.", workspace.reassignments(managerUser).get(0).get("reason"));
+        assertEquals(2, evidence.evidence(managerUser, "manager", ticket).size());
+
+        db.update("""
+                INSERT INTO technician_property_assignments(technician_id,property_id,manager_id,assignment_status)
+                VALUES (?,?,?,'ACCEPTED')
+                """, technician, property, manager);
+        var tomorrow = LocalDate.now(ZoneId.of("Asia/Colombo")).plusDays(1);
+        var leave = new TechnicianWorkspaceController.Leave(property, "PERSONAL", tomorrow, tomorrow.plusDays(1), "Personal leave.");
+        long requestId = workspace.requestLeave(techUser, leave).get("id");
+        assertThrows(ResponseStatusException.class, () -> workspace.requestLeave(techUser, leave));
+        workspace.decideLeave(managerUser, requestId, new TechnicianWorkspaceController.Decision("APPROVED"));
+        assertEquals("APPROVED", workspace.leave(techUser).get(0).get("status"));
     }
 
     private long user(String role) {
