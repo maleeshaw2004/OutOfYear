@@ -5,11 +5,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleResponseStatus(ResponseStatusException exception) {
+        String message = exception.getReason();
+        return ResponseEntity.status(exception.getStatusCode())
+                .body(Map.of("message", message == null ? "Request could not be processed" : message));
+    }
 
     // Handle invalid username or password
     @ExceptionHandler(BadCredentialsException.class)

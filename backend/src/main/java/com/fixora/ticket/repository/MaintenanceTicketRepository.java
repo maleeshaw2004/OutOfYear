@@ -12,6 +12,8 @@ public interface MaintenanceTicketRepository
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     java.util.Optional<MaintenanceTicket> findByIdAndArchivedAtIsNull(Long id);
 
+    boolean existsByUnitId(Long unitId);
+
     // Resident: Get own tickets
     List<MaintenanceTicket>
     findByResidentIdOrderByCreatedAtDesc(Long residentId);
