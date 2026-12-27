@@ -1,5 +1,5 @@
 export const statusLabels = {
-  OPEN: "Open", ASSIGNED: "Assigned", IN_PROGRESS: "In progress",
+  OPEN: "Open", ASSIGNED: "Assigned", IN_PROGRESS: "In progress", ON_HOLD: "On hold",
   PENDING_REVIEW: "Pending review", COMPLETED: "Resolved", CANCELLED: "Cancelled",
 };
 
