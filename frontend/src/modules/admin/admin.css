@@ -1,0 +1,124 @@
+.fx-admin .fx-sidebar nav {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.admin-signout {
+  margin-top: auto;
+  padding: 20px 4px 4px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.admin-footer {
+  padding: 18px 32px;
+  border-top: 1px solid var(--line);
+  background: white;
+  color: var(--muted);
+}
+
+.admin-plans {
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+  min-width: 0;
+}
+
+.admin-plans legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.admin-plan {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.admin-plan:has(input:checked) {
+  background: var(--mint);
+  border-color: var(--green);
+}
+
+.admin-plan input {
+  justify-self: start;
+  accent-color: var(--green);
+}
+
+.admin-category-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-category-name svg,
+.admin-plans .fx-choice {
+  color: var(--green);
+}
+
+.admin-bar-count {
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+.admin-legend > div {
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-status-layout {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.admin-status-layout .fx-donut {
+  width: 125px;
+  height: 125px;
+}
+
+.admin-status-layout .fx-donut span {
+  width: 83px;
+  height: 83px;
+}
+
+.admin-activity {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.admin-activity li {
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 12px;
+}
+
+.admin-activity li:last-child {
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .fx-admin .fx-sidebar nav {
+    display: flex;
+    margin-top: 8px;
+  }
+  .admin-signout {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+  }
+}
+@media (max-width: 440px) {
+  .admin-status-layout {
+    grid-template-columns: 1fr;
+  }
+}

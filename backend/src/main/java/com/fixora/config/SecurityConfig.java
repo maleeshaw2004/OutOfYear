@@ -103,6 +103,8 @@ public class SecurityConfig {
                         "/**"
                 ).permitAll()
 
+                .requestMatchers("/api/admin", "/api/admin/**").hasRole("ADMIN")
+
                 // Other endpoints require authentication
                 .anyRequest().authenticated()
             )
