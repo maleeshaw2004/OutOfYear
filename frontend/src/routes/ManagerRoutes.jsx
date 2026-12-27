@@ -12,6 +12,8 @@ import AddTechnician from "../modules/manager/pages/technicians/AddTechnician";
 import ManageBuildings from "../modules/manager/pages/buildings/ManageBuildings";
 import ManageAssets from "../modules/manager/pages/assets/ManageAssets";
 import AddAsset from "../modules/manager/pages/assets/AddAsset";
+import AssetDetails from "../modules/manager/pages/assets/AssetDetails";
+import AssetScanner from "../modules/manager/pages/assets/AssetScanner";
 import AddBuilding from "../modules/manager/pages/buildings/AddBuilding";
 import ManageEvents from "../modules/manager/pages/events/ManageEvents";
 import AddEvent from "../modules/manager/pages/events/AddEvent";
@@ -39,6 +41,8 @@ export default (
       <Route path="/manager/buildings/new" element={<AddBuilding />} />
       <Route path="/manager/assets" element={<ManageAssets />} />
       <Route path="/manager/assets/new" element={<AddAsset />} />
+      <Route path="/manager/assets/scan" element={<AssetScanner />} />
+      <Route path="/manager/assets/:id" element={<AssetDetails />} />
       <Route path="/manager/events" element={<ManageEvents />} />
       <Route path="/manager/events/new" element={<AddEvent />} />
       <Route path="/manager/calendar" element={<ManagerCalendar />} />
