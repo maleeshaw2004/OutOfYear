@@ -10,7 +10,7 @@ export default function Login({ portal, adminAvailable = false, technicianAvaila
   const navigate = useNavigate();
   const staff = portal !== "community";
   const communityRoles = technicianAvailable ? "Resident and Technician" : "Resident";
-  const roleName = portal === "admin" ? "Admin" : "Property Manager";
+  const roleName = staff ? (portal === "admin" ? "Admin" : "Property Manager") : communityRoles;
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,18 +35,17 @@ export default function Login({ portal, adminAvailable = false, technicianAvaila
     }
   }
 
-  return <main className={staff ? "login-container staff-login" : "login-container"}>
-    {staff && <aside className="staff-login-brand">
-      <div className="staff-login-logo"><img src={logo} alt="" /><strong>Fixora</strong></div>
-      <div className="staff-login-welcome"><p>Welcome to<br />Fixora</p><span>{roleName} portal</span></div>
-    </aside>}
+  return <main className={staff ? "login-container staff-login" : "login-container staff-login community-login"}>
+    <aside className="staff-login-brand">
+      <div className="staff-login-logo"><img src={logo} alt="" /><div><strong>Fixora</strong>{!staff && <small>Community Portal</small>}</div></div>
+      <div className="staff-login-welcome"><p>Welcome to<br />Fixora</p><span>{staff ? roleName + " portal" : "Sign in to your " + roleName.toLowerCase().replace(" and ", " or ") + " workspace."}</span></div>
+    </aside>
     <div className="login-card">
-    {!staff && <header className="login-header"><h1>Fixora</h1></header>}
-    <h2>{staff ? "Sign in" : communityRoles + " sign in"}</h2>
-    {staff && <p className="staff-login-description">Use your {roleName} account.</p>}
+    <h2>Sign in</h2>
+    <p className="staff-login-description">{staff ? "Use your " + roleName + " account." : "Use your " + communityRoles.toLowerCase().replace(" and ", " or ") + " account."}</p>
     <form onSubmit={submit}>
       <div className="form-group"><label htmlFor="username">Username</label>
-        <input id="username" name="username" autoComplete="username" required /></div>
+        <input id="username" name="username" autoComplete="username" placeholder={staff ? undefined : "Enter your username"} required /></div>
       <div className="form-group"><label htmlFor="password">Password</label>
         <div className="password-wrapper">
           <input id="password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" required />

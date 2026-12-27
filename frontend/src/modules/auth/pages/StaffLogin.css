@@ -94,6 +94,58 @@
   color: #00654e;
 }
 
+.community-login .staff-login-brand {
+  padding-inline: clamp(28px, 4vw, 64px);
+  background:
+    radial-gradient(circle at 88% 5%, #003e3529 0 13%, transparent 13.1%),
+    radial-gradient(circle at 95% 20%, #ffffff12 0 10%, transparent 10.1%),
+    radial-gradient(circle at 7% 92%, #ffffff0e 0 16%, transparent 16.1%),
+    linear-gradient(155deg, #00654e, #003c30);
+}
+
+.community-login .staff-login-logo small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: #d4ece4;
+}
+
+.community-login .login-card {
+  width: min(100%, 448px);
+  padding-inline: 24px;
+}
+
+.community-login .login-card h2 {
+  font-size: 32px;
+}
+
+.community-login .login-button {
+  min-height: 50px;
+  background: linear-gradient(#00654e, #003c30);
+}
+
+.community-login .register-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+}
+
+.community-login .register-section p {
+  margin: 0;
+}
+
+@media (min-width: 701px) {
+  .community-login .staff-login-logo {
+    top: clamp(28px, 6vh, 60px);
+    left: clamp(28px, 4vw, 64px);
+  }
+
+  .community-login .staff-login-welcome p {
+    font-size: clamp(40px, 4vw, 58px);
+  }
+}
+
 @media (max-width: 700px) {
   .login-container.staff-login {
     grid-template-columns: minmax(0, 1fr);
