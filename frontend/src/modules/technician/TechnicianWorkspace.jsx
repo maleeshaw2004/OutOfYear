@@ -6,6 +6,7 @@ import { useManagerList } from "../manager/hooks/useManagerList";
 import { ResidentLoad, ResidentStatus } from "../residents/ResidentShared";
 import { localDate, statusLabels } from "../residents/residentDisplay";
 import TechnicianSidebar from "./TechnicianSidebar";
+import LeaveDocument from "../shared/LeaveDocument";
 import { getMyMaintenanceTickets } from "./services/technicianService";
 import "../residents/ResidentPortal.css";
 import "./TechnicianDashboard.css";
@@ -174,7 +175,8 @@ export function TechnicianLeave() {
       <ResidentLoad source={jobs} showWhenEmpty><p className="rp-warning">{active} active jobs. Coordinate coverage before your leave starts.</p></ResidentLoad>
     </aside></div>
     <section className="rp-card"><h2>Leave history</h2><ResidentLoad source={leave} empty="No leave requests yet."><ul className="rp-list">{leave.items.map(item =>
-      <li key={item.id}><div><strong>{item.property} · {item.kind}</strong><p>{localDate(item.startsOn)} – {localDate(item.endsOn)}</p></div><span className="rp-status">{item.status}</span></li>)}</ul></ResidentLoad></section>
+      <li key={item.id}><div><strong>{item.property} · {item.kind}</strong><p>{localDate(item.startsOn)} – {localDate(item.endsOn)}</p>
+        <LeaveDocument role="technician" request={item} refresh={leave.refresh} /></div><span className="rp-status">{item.status}</span></li>)}</ul></ResidentLoad></section>
   </TechnicianPage>;
 }
 

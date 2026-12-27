@@ -3,6 +3,7 @@ import api from "../../lib/api";
 import { useManagerList } from "../manager/hooks/useManagerList";
 import { localDate } from "../residents/residentDisplay";
 import TicketEvidence from "../shared/TicketEvidence";
+import TicketParts from "../shared/TicketParts";
 
 const reasons = ["Parts shortage", "Access unavailable", "Approval pending", "External supplier", "Tools unavailable", "Safety issue", "Other reason"];
 
@@ -48,6 +49,8 @@ export default function TechnicianJobActions({ ticket, refresh }) {
     </section>}
     <TicketEvidence role="technician" ticketId={ticket.id}
       uploadAllowed={["ASSIGNED", "IN_PROGRESS", "ON_HOLD"].includes(ticket.ticketStatus)} />
+    <TicketParts role="technician" ticketId={ticket.id}
+      requestAllowed={["ASSIGNED", "IN_PROGRESS", "ON_HOLD"].includes(ticket.ticketStatus)} />
     <section><h3>Resident conversation</h3>
       {comments.loading ? <p role="status">Loading comments…</p>
         : comments.error ? <p role="alert">{comments.error} <button onClick={comments.refresh}>Retry</button></p>
