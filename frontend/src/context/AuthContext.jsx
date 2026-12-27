@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import { loginUser } from "../modules/auth/services/authService";
+import { roles } from "../modules/auth/roleRoutes";
 
 const AuthContext = createContext(null);
 
@@ -15,9 +16,14 @@ export const AuthProvider = ({ children }) => {
   );
 
   // Login
-  const login = async (credentials) => {
+  const login = async (credentials, portal) => {
 
     const response = await loginUser(credentials);
+    const role = roles[response.role];
+    if (!role) throw new Error("Your account role is not recognized.");
+    if (portal && role[1] !== portal) {
+      throw new Error("This account uses the other sign-in page. Follow the link below.");
+    }
 
     // Save JWT token
     localStorage.setItem("token", response.token);

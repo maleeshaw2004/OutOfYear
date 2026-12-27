@@ -67,7 +67,7 @@ function ManagerRegister() {
 
             alert("Manager registration successful! Please login.");
 
-            navigate("/login");
+            navigate("/manager/login");
 
         } catch (err) {
 
@@ -211,7 +211,7 @@ function ManagerRegister() {
 
                     <button
                         type="button"
-                        onClick={() => navigate("/login")}
+                        onClick={() => navigate("/manager/login")}
                     >
                         Back to Login
                     </button>

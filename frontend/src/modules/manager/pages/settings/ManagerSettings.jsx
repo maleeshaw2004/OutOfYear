@@ -43,7 +43,7 @@ export default function ManagerSettings() {
 
   function signInAgain() {
     logout();
-    navigate("/login", { replace: true });
+    navigate("/manager/login", { replace: true });
   }
 
   async function save(event) {

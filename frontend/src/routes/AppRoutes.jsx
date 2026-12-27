@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import Login from "../pages/Login";
+import Login from "../modules/auth/pages/Login";
 
 import ResidentDashboard from "../modules/residents/ResidentDashboard";
 
@@ -18,8 +18,10 @@ function AppRoutes() {
 
             <Route
                 path="/login"
-                element={<Login />}
+                element={<Navigate to="/manager/login" replace />}
             />
+            <Route path="/manager/login" element={<Login key="manager" portal="manager" />} />
+            <Route path="/login/community" element={<Login key="community" portal="community" />} />
 
             <Route
                 path="/register/manager"
@@ -38,7 +40,7 @@ function AppRoutes() {
             <Route
                 path="/resident/dashboard"
                 element={
-                    <ProtectedRoute allowedRoles={["RESIDENT"]}>
+                    <ProtectedRoute allowedRoles={["RESIDENT"]} loginPortal="community">
                         <ResidentDashboard />
                     </ProtectedRoute>
                 }

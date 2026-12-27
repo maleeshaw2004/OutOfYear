@@ -38,7 +38,7 @@ export default function ManagerSidebar({ unreadCount = 0 }) {
 
   function signOut() {
     logout();
-    navigate("/login", { replace: true });
+    navigate("/manager/login", { replace: true });
   }
 
   return <aside className="manager-rail" onKeyDown={event => {

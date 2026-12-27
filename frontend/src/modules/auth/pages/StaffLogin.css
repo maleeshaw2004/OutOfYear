@@ -1,0 +1,115 @@
+.login-container.staff-login {
+  display: grid;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  align-items: stretch;
+  min-height: 100vh;
+  padding: 0;
+  background: #fff;
+}
+
+.staff-login-brand {
+  position: relative;
+  display: grid;
+  align-content: center;
+  padding: 88px clamp(28px, 5vw, 80px) 40px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 94% 20%, #ffffff12 0 14%, transparent 14.1%),
+    radial-gradient(circle at 5% 92%, #ffffff0e 0 17%, transparent 17.1%),
+    linear-gradient(155deg, #00654e, #003c30);
+}
+
+.staff-login-logo {
+  position: absolute;
+  top: 26px;
+  left: clamp(28px, 5vw, 80px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+}
+
+.staff-login-logo img {
+  width: 34px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.staff-login-welcome p {
+  margin: 0 0 14px;
+  font-size: 38px;
+  font-weight: 750;
+  line-height: 1.07;
+}
+
+.staff-login-welcome span {
+  color: #d4ece4;
+  font-size: 15px;
+}
+
+.staff-login .login-card {
+  box-sizing: border-box;
+  width: min(100%, 430px);
+  max-width: none;
+  padding: 32px;
+  margin: auto;
+  align-content: center;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+}
+
+.staff-login .login-card h2 {
+  font-size: 28px;
+  margin: 0 0 10px;
+}
+
+.staff-login-description {
+  color: #616b78;
+  margin: 0 0 22px;
+}
+
+.staff-login .form-group {
+  margin-bottom: 16px;
+}
+
+.staff-login .form-group input {
+  padding-block: 10px;
+}
+
+.staff-login .login-button {
+  background: linear-gradient(135deg, #00654e, #003c30);
+  color: #fff;
+  min-height: 44px;
+  padding: 10px 14px;
+  box-shadow: 0 5px 14px #003c302a;
+}
+
+.staff-login .login-button:hover:not(:disabled) {
+  background: #00513e;
+}
+
+.staff-login a {
+  color: #00654e;
+}
+
+@media (max-width: 700px) {
+  .login-container.staff-login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .staff-login-brand {
+    min-height: 0;
+    padding: 16px 24px;
+  }
+  .staff-login .login-card {
+    padding: 24px;
+  }
+  .staff-login-logo {
+    position: static;
+  }
+  .staff-login-welcome {
+    display: none;
+  }
+}

@@ -563,7 +563,7 @@ function ResidentRegister() {
 
                     {" "}
 
-                    <Link to="/login">
+                    <Link to="/login/community">
                         Back to Login
                     </Link>
 

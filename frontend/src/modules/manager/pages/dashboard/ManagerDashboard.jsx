@@ -46,7 +46,7 @@ export default function ManagerDashboard() {
     <Page title="Dashboard" subtitle="Overview of maintenance activities"
       action={<Action onClick={refresh} disabled={!current}>Refresh</Action>}>
       {!current ? <p role="status">Loading dashboard…</p> :
-        current.error ? <p role="alert">{current.error} <Link to="/login">Sign in</Link></p> :
+        current.error ? <p role="alert">{current.error} <Link to="/manager/login">Sign in</Link></p> :
         <Overview data={current.data} />}
     </Page>
   </ManagerLayout>;
