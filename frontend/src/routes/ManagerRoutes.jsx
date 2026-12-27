@@ -21,13 +21,12 @@ import ManagerWorklist from "../modules/manager/pages/calendar/ManagerWorklist";
 import ManagerNotifications from "../modules/manager/pages/notifications/ManagerNotifications";
 import ManagerReports from "../modules/manager/pages/reports/ManagerReports";
 import ManagerSettings from "../modules/manager/pages/settings/ManagerSettings";
-import ResidentApprovals from "../modules/manager/pages/residents/ResidentApprovals";
 
 export default (
   <Route element={<ProtectedRoute allowedRoles={["PROPERTY_MANAGER"]}><ManagerDataProvider><Outlet /></ManagerDataProvider></ProtectedRoute>}>
     <Route path="/dashboard" element={<Navigate to="/manager/dashboard" replace />} />
     <Route path="/manager/units" element={<Navigate to="/manager/buildings?view=rooms" replace />} />
-    <Route path="/manager/residents/approvals" element={<ResidentApprovals />} />
+    <Route path="/manager/residents/approvals" element={<Navigate to="/manager/residents?view=approvals" replace />} />
     <Route path="/manager/dashboard" element={<ManagerDashboard />} />
     <Route element={<ManagerLayout />}>
       <Route path="/manager/tickets" element={<ManageTickets />} />

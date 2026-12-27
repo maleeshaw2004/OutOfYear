@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { Avatar, Badge, Card, DataTable, FilterBar, Page, Stat } from "../../components/ManagerUI";
 import { useManagerList } from "../../hooks/useManagerList";
 import { listResidents, moveResidentOut } from "../../services/residentDirectoryService";
+
+import ResidentApprovals from "./ResidentApprovals";
 
 const columns = [
   { key: "name", label: "Resident", render: r => <div className="fx-person">
@@ -27,6 +29,15 @@ function csvCell(value) {
 }
 
 export default function ManageResidents() {
+  const [params] = useSearchParams();
+  if (params.get("view") === "approvals") return <Page title="Residents" subtitle="Review pending resident applications"
+    action={<Link className="fx-button secondary" to="/manager/residents">Back to residents</Link>}>
+    <ResidentApprovals />
+  </Page>;
+  return <ResidentDirectory />;
+}
+
+function ResidentDirectory() {
   const { items, loading, error, refresh } = useManagerList(listResidents, "Could not load residents.");
   const [search, setSearch] = useState("");
   const [block, setBlock] = useState("");
@@ -76,7 +87,7 @@ export default function ManageResidents() {
   }
 
   return <Page title="Residents" subtitle="Manage resident details and room assignments"
-    action={<Link className="fx-button" to="/manager/residents/new"><Plus size={17} /> Add Resident</Link>}>
+    action={<div className="fx-actions"><Link className="fx-button secondary" to="/manager/residents?view=approvals">Review applications</Link><Link className="fx-button" to="/manager/residents/new"><Plus size={17} /> Add Resident</Link></div>}>
     {loading ? <p role="status">Loading residents…</p> : error
       ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p>
       : <>
