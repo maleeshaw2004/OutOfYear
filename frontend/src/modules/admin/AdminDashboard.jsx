@@ -91,8 +91,16 @@ function Growth({ rows }) {
       <span style={{ height: (row.apartments + row.residents) / max * 75 + "%" }} />
       <small>{row.month}</small>
     </div>)}</div>
-    <details><summary>View monthly counts</summary>
-      <ul>{rows.map(row => <li key={row.month}>{row.month}: {row.apartments} apartments, {row.residents} residents</li>)}</ul>
+    <details className="admin-monthly-counts">
+      <summary>Monthly counts</summary>
+      {rows.length ? <table aria-label="Monthly apartment and approved resident counts">
+        <thead><tr><th scope="col">Month</th><th scope="col">Apartments</th><th scope="col">Residents</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.month}>
+          <th scope="row">{row.month}</th>
+          <td data-zero={row.apartments === 0}>{row.apartments.toLocaleString()}</td>
+          <td data-zero={row.residents === 0}>{row.residents.toLocaleString()}</td>
+        </tr>)}</tbody>
+      </table> : <p className="fx-muted">No monthly counts available.</p>}
     </details>
   </>;
 }
