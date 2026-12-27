@@ -1,4 +1,12 @@
 import { Action, Card } from "../manager/components/ManagerUI";
+import { money } from "./adminApi";
+
+export function AdminMoney({ value }) {
+  const amount = money.formatToParts(value)
+    .filter(part => !["currency", "literal"].includes(part.type))
+    .map(part => part.value).join("");
+  return <span className="admin-money"><small>LKR</small><span>{amount}</span></span>;
+}
 
 export function LoadState({ loading, error, retry }) {
   if (loading) return <Card><p role="status">Loading…</p></Card>;

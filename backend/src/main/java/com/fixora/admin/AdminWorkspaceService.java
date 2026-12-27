@@ -30,7 +30,11 @@ public class AdminWorkspaceService {
                 SELECT p.id, p.property_name AS name, p.property_type AS type, p.address, p.city, p.country,
                        coalesce(p.description, '') AS description, p.subscription_plan AS plan,
                        p.subscription_status AS status, p.monthly_fee AS fee,
-                       p.trial_ends_on AS "trialEndsOn",
+                       p.trial_ends_on AS "trialEndsOn", p.created_at::date AS joined,
+                       (SELECT count(DISTINCT a.technician_id) FROM technician_property_assignments a
+                        WHERE a.property_id=p.id AND a.assignment_status='ACCEPTED') AS technicians,
+                       (SELECT count(*) FROM maintenance_tickets t WHERE t.property_id=p.id AND t.archived_at IS NULL
+                        AND t.ticket_status IN ('OPEN', 'ASSIGNED', 'IN_PROGRESS')) AS "openTickets",
                        (SELECT string_agg(concat_ws(' ', u.first_name, u.last_name), ', ' ORDER BY u.id)
                         FROM customer_property cp JOIN users u ON u.id = cp.manager_id
                         WHERE cp.property_id = p.id) AS managers,
@@ -117,6 +121,8 @@ public class AdminWorkspaceService {
     public List<Map<String, Object>> categories() {
         return jdbc.queryForList("""
                 SELECT c.id, c.name, c.description, c.active, c.icon,
+                       (SELECT count(DISTINCT t.property_id) FROM maintenance_tickets t
+                        WHERE lower(btrim(t.category)) = lower(c.name)) AS properties,
                        (SELECT count(*) FROM maintenance_tickets t
                         WHERE lower(btrim(t.category)) = lower(c.name)) AS tickets
                 FROM maintenance_categories c ORDER BY lower(c.name)

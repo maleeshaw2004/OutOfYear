@@ -1,10 +1,12 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { monitoring, statusTones } from "./adminMonitoringData";
+import { useCallback, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Building2, Plus } from "lucide-react";
 import { Action, Badge, Card, DataTable, FilterBar, Page, Stat } from "../manager/components/ManagerUI";
 import { useManagerList } from "../manager/hooks/useManagerList";
 import { AdminField, LoadState } from "./AdminShared";
 import { adminError, getAdmin, money, saveAdmin } from "./adminApi";
+
 
 const plans = ["Basic", "Pro", "Enterprise"];
 const planFees = { Basic: 10000, Pro: 25000, Enterprise: 50000 };
@@ -31,7 +33,8 @@ const columns = [
 export function Apartments() {
   const { items, loading, error, refresh } = useManagerList(loadApartments, "Could not load apartments.");
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [params, setParams] = useSearchParams();
+  const status = params.get("status") || "";
   const [plan, setPlan] = useState("");
   const rows = items.filter(row => row.name.toLowerCase().includes(search.trim().toLowerCase())
     && (!status || row.status === status) && (!plan || row.plan === plan));
@@ -45,9 +48,12 @@ export function Apartments() {
           value={items.filter(row => row.status === value).length} tone={tones[value]} />)}
       </div>
       <FilterBar search={search} onSearch={setSearch} placeholder="Search apartment by name"
-        filters={[{ label: "statuses", value: status, onChange: setStatus, options: statuses },
+        filters={[{ label: "statuses", value: status, onChange: value => setParams(value ? { status: value } : {}), options: statuses },
           { label: "plans", value: plan, onChange: setPlan, options: plans }]} />
-      <Card><DataTable rows={rows} columns={columns} empty="No apartments match your filters." /></Card>
+      <Card className="admin-apartment-table">
+        <p className="admin-table-cue">Scroll sideways to see more columns.</p>
+        <DataTable rows={rows} columns={columns} scrollLabel="Apartments table" empty="No apartments match your filters." />
+      </Card>
     </>}
   </Page>;
 }
@@ -56,32 +62,105 @@ export function ApartmentDetail() {
   const { id } = useParams();
   const { items, loading, error, refresh } = useManagerList(loadApartments, "Could not load the apartment.");
   const record = items.find(item => String(item.id) === id);
-  return <Page title={record?.name || "Apartment details"} subtitle={record?.address || "Property details"}
+  const [actionError, setActionError] = useState("");
+
+  async function changeStatus() {
+    const status = record.status === "Suspended" ? "Active" : "Suspended";
+    setActionError("");
+    try {
+      await saveAdmin("apartments", { ...record, status }, record.id);
+      await refresh();
+    } catch (failure) {
+      setActionError(adminError(failure, "Could not update this apartment."));
+    }
+  }
+  return <Page title={record?.name || "Apartment details"} subtitle={record ? record.city + ", " + record.country : "Property details"}
     action={<div className="fx-actions">
       <Action variant="secondary" to="/admin/apartments">Back to apartments</Action>
       {record && <Action to="edit">Edit apartment</Action>}
+      {record && <Action variant="secondary" onClick={changeStatus}>{record.status === "Suspended" ? "Reactivate" : "Suspend"}</Action>}
     </div>}>
+    {actionError && <p role="alert">{actionError}</p>}
     {loading || error ? <LoadState loading={loading} error={error} retry={refresh} />
       : record ? <>
+        <Card className="admin-property-summary">
+          <div className="admin-property-icon"><Building2 size={42} aria-hidden="true" /></div>
+          <div><div className="fx-inline-badges"><Badge tone={tones[record.status]}>{record.status}</Badge>
+            <Badge tone="blue">{record.plan} plan</Badge></div>
+            <dl className="fx-detail-grid">
+              <div><dt>Address</dt><dd>{record.address}</dd></div>
+              <div><dt>Joined</dt><dd>{record.joined || "—"}</dd></div>
+              <div><dt>{record.status === "Trial" ? "Trial ends" : "Subscription expires"}</dt>
+                <dd>{record.status === "Trial" ? record.trialEndsOn || "—" : record.expires || "—"}</dd></div>
+              <div><dt>Monthly fee</dt><dd>{money.format(record.fee)}</dd></div>
+            </dl>
+          </div>
+        </Card>
         <div className="fx-stats">
           <Stat label="Blocks" value={record.blocks} />
           <Stat label="Residents" value={record.residents} />
-          <Stat label="Monthly fee" value={money.format(record.fee)} />
-          <Stat label="Subscription status" value={record.status} tone={tones[record.status]} />
+          <Stat label="Technicians" value={record.technicians ?? 0} />
+          <Stat label="Open tickets" value={record.openTickets ?? 0} />
         </div>
-        <Card title="Apartment information">
-          <dl className="fx-detail-grid">
-            <div><dt>City</dt><dd>{record.city}</dd></div>
-            <div><dt>Country</dt><dd>{record.country}</dd></div>
-            <div><dt>Property type</dt><dd>{record.type}</dd></div>
-            <div><dt>Managers</dt><dd>{record.managers || "Unassigned"}</dd></div>
-            <div><dt>Plan</dt><dd>{record.plan}</dd></div>
-            {record.trialEndsOn && <div><dt>Trial ends</dt><dd>{record.trialEndsOn}</dd></div>}
-          </dl>
-          {record.description && <p>{record.description}</p>}
-        </Card>
+        <ApartmentOverview key={id} record={record} />
       </> : <Card><p role="alert">Apartment not found.</p></Card>}
   </Page>;
+}
+
+const sections = ["Overview", "Blocks & Rooms", "Residents", "Technicians", "Tickets", "Billing"];
+const blockColumns = [{ key: "name", label: "Block" }, { key: "floors", label: "Floors" }, { key: "rooms", label: "Rooms" }, { key: "residents", label: "Residents" }, { key: "tickets", label: "Active tickets" }];
+
+const trackingSections = { Residents: "residents", Technicians: "technicians", Tickets: "tickets", Billing: "billing" };
+
+function ApartmentRecords({ section, record }) {
+  const key = trackingSections[section];
+  const load = useCallback(() => getAdmin("tracking/" + key), [key]);
+  const data = useManagerList(load, "Could not load property records.");
+  const rows = data.items.filter(item => item.propertyId === record.id);
+  const filter = new URLSearchParams({ property: record.id }).toString();
+  const url = "/admin/" + key;
+  const columns = [
+    { key: "id", label: "ID" },
+    { key: "name", label: "Name", render: row =>
+      <Link className="fx-text-link" to={url + "/" + row.id + "?" + filter}>{row.name}</Link> },
+    ...Object.entries(monitoring[key].fields).map(([key, label]) => ({ key, label })),
+    { key: "status", label: "Status", render: row => <Badge tone={statusTones[row.status]}>{row.status}</Badge> },
+  ];
+  return <Card title={section === "Billing" ? "Invoice history" : section}
+    action={<Action variant="secondary" to={url + "?" + filter}>Open tracking page</Action>}>
+    {data.loading || data.error ? <LoadState loading={data.loading} error={data.error} retry={data.refresh} /> : <DataTable columns={columns} rows={rows} empty="No records for this apartment." />}
+  </Card>;
+}
+
+function ApartmentOverview({ record }) {
+  const [section, setSection] = useState("Overview");
+  const loadBlocks = useCallback(() => getAdmin("apartments/" + record.id + "/blocks"), [record.id]);
+  const blocks = useManagerList(loadBlocks, "Could not load blocks.");
+  return <>
+    <div className="fx-tabs" aria-label="Apartment sections">
+      {sections.map(name => <button type="button" key={name} className={section === name ? "active" : ""}
+        aria-pressed={section === name} onClick={() => setSection(name)}>{name}</button>)}
+    </div>
+    {section === "Overview" && <div className="fx-grid detail">
+      <Card title="Maintenance activity">
+        <dl className="admin-health-list">
+          <div><dt>Open tickets</dt><dd>{record.openTickets}</dd></div>
+        </dl>
+        <Action variant="secondary" to={"/admin/tickets?property=" + record.id}>View tickets</Action>
+      </Card>
+      <Card title="Manager Info"><strong>{record.managers || "Unassigned"}</strong>
+        <div className="fx-form-actions"><Action variant="secondary" to={"/admin/managers?property=" + record.id}>View managers</Action></div>
+        {record.description && <p>{record.description}</p>}
+      </Card>
+    </div>}
+    {(section === "Overview" || section === "Blocks & Rooms") &&
+      <Card title="Blocks Overview">{blocks.loading || blocks.error ? <LoadState loading={blocks.loading} error={blocks.error} retry={blocks.refresh} /> : <DataTable rows={blocks.items} columns={blockColumns} empty="No blocks added." />}</Card>}
+    {section === "Residents" && <Stat label="Total residents" value={record.residents} />}
+    {section === "Technicians" && <Stat label="Assigned technicians" value={record.technicians ?? 0} />}
+    {section === "Tickets" && <Stat label="Open tickets" value={record.openTickets ?? 0} />}
+    {section === "Billing" && <Card title="Subscription"><p>{record.plan} plan · {record.status}</p><strong>{money.format(record.fee)} per month</strong></Card>}
+    {trackingSections[section] && <ApartmentRecords section={section} record={record} />}
+  </>;
 }
 
 export function ApartmentEditor() {

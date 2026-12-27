@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Action, Badge, Card, Page, Stat } from "../manager/components/ManagerUI";
 import { useManagerList } from "../manager/hooks/useManagerList";
-import { AdminField, LoadState } from "./AdminShared";
-import { adminError, getAdmin, money } from "./adminApi";
+import { AdminField, AdminMoney, LoadState } from "./AdminShared";
+import { adminError, getAdmin } from "./adminApi";
 
 const loadActivity = () => getAdmin("notifications");
 const statusNames = { OPEN: "Open", ASSIGNED: "Assigned", IN_PROGRESS: "In Progress",
-  COMPLETED: "Resolved", CANCELLED: "Cancelled" };
+  PENDING_REVIEW: "Pending Review", COMPLETED: "Resolved", CANCELLED: "Cancelled" };
 
 export default function AdminDashboard({ analytics = false }) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(new Date());
@@ -35,8 +35,24 @@ export default function AdminDashboard({ analytics = false }) {
     if (!invalid) setQuery({ from, to });
   }
 
+  function exportReport() {
+    const cell = value => {
+      const text = String(value ?? "");
+      return '"' + (/^\s*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text).replaceAll('"', '""') + '"';
+    };
+    const rows = [["From", "Through", "Ticket status", "Tickets"], ...data.tickets.map(row =>
+      [query.from, query.to, statusNames[row.status] || row.status, row.count])];
+    const url = URL.createObjectURL(new Blob([rows.map(row => row.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "fixora-admin-ticket-report.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   return <Page title={analytics ? "Analytics" : "Dashboard"}
-    subtitle={analytics ? "Maintenance activity across properties" : "Platform overview"}>
+    subtitle={analytics ? "Maintenance activity across properties" : "Platform overview"}
+    action={analytics && <Action onClick={exportReport} disabled={!data?.tickets.length}>Export ticket report</Action>}>
     <form className="fx-inline-form" onSubmit={filter}>
       <AdminField label="Tickets from" type="date" value={from} onChange={setFrom} required />
       <AdminField label="Tickets through" type="date" value={to} onChange={setTo} required />
@@ -49,7 +65,7 @@ export default function AdminDashboard({ analytics = false }) {
         <Stat label="Active apartments" value={totals.active} />
         <Stat label="Total residents" value={totals.residents} tone="dark" />
         <Stat label="Tickets in range" value={data.tickets.reduce((count, row) => count + row.count, 0)} tone="blue" />
-        <Stat label="Active monthly fees" value={money.format(totals.fees)} />
+        <Stat label="Active monthly fees" value={<AdminMoney value={totals.fees} />} />
       </div>
       <div className="fx-grid detail">
         <Card title="Platform growth"><Growth rows={data.growth} /></Card>

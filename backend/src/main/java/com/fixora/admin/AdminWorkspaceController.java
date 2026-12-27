@@ -15,14 +15,40 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminWorkspaceController {
     private final AdminWorkspaceService admin;
     private final ManagerNotificationsService notifications;
+    private final AdminTrackingService tracking;
 
-    public AdminWorkspaceController(AdminWorkspaceService admin, ManagerNotificationsService notifications) {
+    public AdminWorkspaceController(AdminWorkspaceService admin, ManagerNotificationsService notifications,
+                                    AdminTrackingService tracking) {
         this.admin = admin;
         this.notifications = notifications;
+        this.tracking = tracking;
     }
+
+    @GetMapping("/tracking/{section}")
+    public List<Map<String, Object>> tracking(@PathVariable String section) { return tracking.list(section); }
+
+    @GetMapping("/tracking/tickets/{id}/activity")
+    public List<Map<String, Object>> ticketActivity(@PathVariable long id) { return tracking.ticketActivity(id); }
+
+    @GetMapping("/tracking/assets/{id}/services")
+    public List<Map<String, Object>> assetHistory(@PathVariable long id) { return tracking.assetHistory(id); }
 
     @GetMapping("/apartments")
     public List<Map<String, Object>> apartments() { return admin.apartments(); }
+
+    @GetMapping("/apartments/{id}/blocks")
+    public List<Map<String, Object>> blocks(@PathVariable long id) { return tracking.blocks(id); }
+
+    @GetMapping("/notification-preferences")
+    public AdminTrackingService.Preferences preferences(@AuthenticationPrincipal User user) {
+        return tracking.preferences(user.getId());
+    }
+
+    @PutMapping("/notification-preferences")
+    public AdminTrackingService.Preferences savePreferences(@AuthenticationPrincipal User user,
+                                                             @RequestBody AdminTrackingService.Preferences request) {
+        return tracking.savePreferences(user.getId(), request);
+    }
 
     @GetMapping("/managers")
     public List<Map<String, Object>> managers() { return admin.managers(); }

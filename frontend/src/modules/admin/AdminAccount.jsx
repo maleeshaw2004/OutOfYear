@@ -1,142 +1,156 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Bell } from "lucide-react";
-import { Action, Card, Page } from "../manager/components/ManagerUI";
+import { Action, Avatar, Badge, Card, Page } from "../manager/components/ManagerUI";
 import { useManagerList } from "../manager/hooks/useManagerList";
 import { useAuth } from "../../context/AuthContext";
 import { AdminField, LoadState } from "./AdminShared";
 import { adminError, getAdmin, readAdminNotice, updateAdmin } from "./adminApi";
 
 const loadNotices = () => getAdmin("notifications");
+const loadProfile = async () => [await getAdmin("settings")];
+const loadPreferences = async () => [await getAdmin("notification-preferences")];
+const filters = ["All", "Unread", "Tickets", "System", "Announcements"];
 
 export function Notifications() {
+  const preferences = useManagerList(loadPreferences, "Could not load notification preferences.");
+  return <Page title="Notifications" subtitle="Your Admin alerts and updates">
+    {preferences.loading || preferences.error ? <LoadState loading={preferences.loading} error={preferences.error} retry={preferences.refresh} />
+      : <NotificationList view={preferences.items[0]} />}
+  </Page>;
+}
+
+function NotificationList({ view }) {
   const { items, loading, error, refresh } = useManagerList(loadNotices, "Could not load notifications.");
+  const [filter, setFilter] = useState(view.defaultFilter);
   const [busy, setBusy] = useState(false);
-  const [saveError, setSaveError] = useState("");
+  const [failure, setFailure] = useState("");
+  const unread = items.filter(row => !row.read).length;
+  const rows = items.filter(row => filter === "All" || (filter === "Unread" ? !row.read : row.type === filter));
+  if (view.unreadFirst) rows.sort((first, second) => Number(first.read) - Number(second.read));
 
   async function markRead(id) {
     setBusy(true);
-    setSaveError("");
+    setFailure("");
     try {
       await readAdminNotice(id);
       await refresh();
-    } catch (failure) {
-      setSaveError(adminError(failure, "Could not mark notifications as read."));
+    } catch (error) {
+      setFailure(adminError(error, "Could not mark notifications as read."));
     } finally {
       setBusy(false);
     }
   }
 
-  return <Page title="Notifications" subtitle="Updates from your Admin workspace"
-    action={<Action variant="secondary" disabled={busy || !items.some(row => !row.read)}
-      onClick={() => markRead("read-all")}>Mark all as read</Action>}>
-    {saveError && <p role="alert">{saveError}</p>}
-    {loading || error ? <LoadState loading={loading} error={error} retry={refresh} />
-      : items.length ? items.map(row => <Card key={row.id}>
-        <div className="fx-notification">
-          <Bell size={20} aria-hidden="true" />
-          <div><strong>{row.title}</strong><p>{row.body}</p>
-            <small className="fx-muted">{new Date(row.createdAt).toLocaleString("en-LK")}</small></div>
-          {!row.read && <Action variant="secondary" disabled={busy} onClick={() => markRead(row.id)}>Mark as read</Action>}
+  return <>
+    <div className="fx-tabs" aria-label="Filter notifications">
+      {filters.map(label => <button type="button" key={label} className={filter === label ? "active" : ""}
+        aria-pressed={filter === label} onClick={() => setFilter(label)}>
+        {label}{label === "All" ? " (" + items.length + ")" : label === "Unread" ? " (" + unread + ")" : ""}
+      </button>)}
+      <Action variant="secondary" disabled={!unread || busy} onClick={() => markRead("read-all")}>Mark all read</Action>
+    </div>
+    {failure && <p role="alert">{failure}</p>}
+    {loading || error ? <LoadState loading={loading} error={error} retry={refresh} /> :
+      rows.length ? <div className="admin-notices">{rows.map(row => <Card key={row.id}><div className="fx-notification">
+        <span className={row.read ? "admin-notice-dot" : "admin-notice-dot fx-unread-dot"} aria-label={row.read ? "Read" : "Unread"} />
+        <span className="admin-notice-icon"><Bell size={22} aria-hidden="true" /></span>
+        <div><strong>{row.title}</strong> <Badge>{row.type}</Badge><p>{row.body}</p></div>
+        <div className="admin-notice-action"><small>{row.createdAt?.replace("T", " ")}</small>
+          {!row.read && <Action variant="secondary" disabled={busy} onClick={() => markRead(row.id)}>Mark read</Action>}
         </div>
-      </Card>) : <Card><p>No notifications yet.</p></Card>}
-  </Page>;
+      </div></Card>)}</div> : <Card><p>No notifications in this view.</p></Card>}
+  </>;
 }
 
 export function Settings() {
-  const [profile, setProfile] = useState(null);
-  const [error, setError] = useState("");
-  const [revision, setRevision] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getAdmin("settings", { signal: controller.signal }).then(setProfile).catch(failure => {
-      if (!controller.signal.aborted) setError(adminError(failure, "Could not load your settings."));
-    });
-    return () => controller.abort();
-  }, [revision]);
-
-  return <Page title="Settings" subtitle="Manage your Admin profile">
-    {profile ? <><ProfileForm profile={profile} /><PasswordForm /></>
-      : <LoadState loading={!error} error={error} retry={() => { setError(""); setRevision(value => value + 1); }} />}
+  const data = useManagerList(loadProfile, "Could not load the Admin profile.");
+  const [tab, setTab] = useState("My Profile");
+  return <Page title="Settings" subtitle="Admin profile and security">
+    <div className="admin-settings-layout">
+      <Card className="admin-settings-nav">
+        {["My Profile", "Security", "Notifications"].map(label => <button key={label} type="button"
+          className={tab === label ? "selected" : ""} aria-pressed={tab === label} onClick={() => setTab(label)}>{label}</button>)}
+      </Card>
+      {tab === "My Profile" && (data.loading || data.error ? <LoadState loading={data.loading} error={data.error} retry={data.refresh} />
+        : <ProfileForm saved={data.items[0]} refresh={data.refresh} />)}
+      {tab === "Security" && <div className="fx-grid two">
+        <SettingsForm title="Change Password" endpoint="settings/password" initial={{ currentPassword: "", newPassword: "", confirmPassword: "" }}
+          onSaved={({ logout }) => logout()} render={field => <>
+            <AdminField label="Current password" type="password" autoComplete="current-password" required {...field("currentPassword")} />
+            <AdminField label="New password" type="password" autoComplete="new-password" minLength={8} required {...field("newPassword")} />
+            <AdminField label="Confirm new password" type="password" autoComplete="new-password" minLength={8} required {...field("confirmPassword")} />
+          </>} />
+        <Card title="Two-factor authentication"><p>Two-factor enrollment is not implemented in Fixora.</p></Card>
+      </div>}
+      {tab === "Notifications" && <NotificationSettings />}
+    </div>
   </Page>;
 }
 
-function ProfileForm({ profile }) {
-  const [form, setForm] = useState({ ...profile, currentPassword: "" });
-  const [savedEmail, setSavedEmail] = useState(profile.email);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+function ProfileForm({ saved, refresh }) {
+  return <SettingsForm title="Profile Information" endpoint="settings" initial={{ ...saved, currentPassword: "" }}
+    onSaved={({ updateProfile, result }) => { updateProfile(result); refresh(); }} render={(field, form) =>
+      <div className="admin-profile-form"><Avatar name={form.firstName + " " + form.lastName} />
+        <div className="fx-form-grid">
+          <AdminField label="First name" required maxLength={100} {...field("firstName")} />
+          <AdminField label="Last name" required maxLength={100} {...field("lastName")} />
+          <AdminField label="Email" required type="email" maxLength={150} {...field("email")} />
+          <AdminField label="Phone" type="tel" maxLength={20} {...field("phone")} />
+          <AdminField label="Role" value="Administrator" readOnly />
+          {form.email.trim().toLowerCase() !== saved.email.toLowerCase() && <AdminField label="Current password"
+            required type="password" autoComplete="current-password" {...field("currentPassword")} />}
+        </div>
+      </div>} />;
+}
+
+function NotificationSettings() {
+  const data = useManagerList(loadPreferences, "Could not load notification preferences.");
+  if (data.loading || data.error) return <LoadState loading={data.loading} error={data.error} retry={data.refresh} />;
+  return <SettingsForm title="Notification view" endpoint="notification-preferences" initial={data.items[0]}
+    render={(field, form, setForm) => <>
+      <AdminField label="Default filter" required options={filters.map(value => ({ label: value, value }))} {...field("defaultFilter")} />
+      <label className="fx-check"><input type="checkbox" checked={form.unreadFirst}
+        onChange={event => setForm({ ...form, unreadFirst: event.target.checked })} /> Show unread notifications first</label>
+    </>} />;
+}
+
+function SettingsForm({ title, endpoint, initial, render, onSaved }) {
+  const { logout, updateProfile } = useAuth();
+  const [form, setForm] = useState(initial);
   const [message, setMessage] = useState("");
-  const { updateProfile } = useAuth();
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const field = key => ({ value: form[key], onChange: value => {
-    setForm(current => ({ ...current, [key]: value }));
     setMessage("");
+    setForm(current => ({ ...current, [key]: value }));
   } });
 
   async function save(event) {
     event.preventDefault();
     setError("");
     setMessage("");
+    if (endpoint.endsWith("/password") && form.newPassword !== form.confirmPassword) {
+      setError("The new passwords do not match.");
+      return;
+    }
     setSaving(true);
     try {
-      const saved = await updateAdmin("settings", form);
-      setForm({ ...saved, currentPassword: "" });
-      setSavedEmail(saved.email);
-      updateProfile(saved);
-      setMessage("Profile saved.");
+      const result = await updateAdmin(endpoint, form);
+      if (result) setForm({ ...result, ...(endpoint === "settings" && { currentPassword: "" }) });
+      setMessage("Changes saved.");
+      onSaved?.({ logout, updateProfile, result });
     } catch (failure) {
-      setError(adminError(failure, "Could not save your profile."));
+      setError(adminError(failure, "Could not save your changes."));
     } finally {
       setSaving(false);
     }
   }
-
-  return <Card title="Profile details">
+  return <Card title={title}>
     <form onSubmit={save}>
-      <div className="fx-form-grid">
-        <AdminField label="First name" required maxLength={100} {...field("firstName")} />
-        <AdminField label="Last name" required maxLength={100} {...field("lastName")} />
-        <AdminField label="Email" required type="email" maxLength={150} {...field("email")} />
-        <AdminField label="Phone" type="tel" maxLength={20} {...field("phone")} />
-        <AdminField label="Role" value="Administrator" readOnly />
-        {form.email.trim().toLowerCase() !== savedEmail.toLowerCase() && <AdminField label="Current password"
-          required type="password" autoComplete="current-password" {...field("currentPassword")} />}
-      </div>
-      {error && <p className="fx-form-error" role="alert">{error}</p>}
+      {render(field, form, setForm)}
       {message && <p role="status">{message}</p>}
-      <div className="fx-form-actions"><Action type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile"}</Action></div>
+      {error && <p role="alert">{error}</p>}
+      <div className="fx-form-actions"><Action type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Action></div>
     </form>
   </Card>;
-}
-
-function PasswordForm() {
-  const emptyForm = { currentPassword: "", newPassword: "", confirmPassword: "" };
-  const [form, setForm] = useState(emptyForm);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const { logout } = useAuth();
-  const field = key => ({ value: form[key], onChange: value => setForm(current => ({ ...current, [key]: value })) });
-
-  async function submit(event) {
-    event.preventDefault();
-    setError("");
-    setSaving(true);
-    try {
-      await updateAdmin("settings/password", form);
-      logout();
-    } catch (failure) {
-      setError(adminError(failure, "Could not update your password."));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return <Card title="Change password"><form onSubmit={submit}>
-    <p className="fx-muted">Sign in again after updating your password.</p>
-    <AdminField label="Current password" name="old-password" required type="password" autoComplete="current-password" {...field("currentPassword")} />
-    <AdminField label="New password" required type="password" minLength={8} autoComplete="new-password" {...field("newPassword")} />
-    <AdminField label="Confirm new password" required type="password" minLength={8} autoComplete="new-password" {...field("confirmPassword")} />
-    {error && <p className="fx-form-error" role="alert">{error}</p>}
-    <div className="fx-form-actions"><Action type="submit" disabled={saving}>{saving ? "Saving…" : "Update password"}</Action></div>
-  </form></Card>;
 }

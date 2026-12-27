@@ -1,22 +1,143 @@
-.fx-admin .fx-sidebar nav {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
+.fx-admin .fx-content,
+.fx-admin .fx-content > *,
+.fx-admin .fx-form-grid > *,
+.fx-admin .fx-detail-grid > *,
+.fx-admin .fx-table-wrap {
+  min-width: 0;
 }
 
-.admin-signout {
-  margin-top: auto;
-  padding: 20px 4px 4px;
-  display: grid;
-  gap: 10px;
-  justify-items: start;
+.fx-admin .fx-content { width: 100%; }
+.fx-admin .fx-page-header { flex-wrap: wrap; }
+.fx-admin .fx-card-heading { flex-wrap: wrap; }
+.fx-admin .fx-table-wrap { max-width: 100%; overflow-x: auto; }
+.fx-admin .fx-stat strong,
+.fx-admin .fx-detail-grid dd,
+.fx-admin .fx-notification p,
+.fx-admin .admin-category-counts,
+.fx-admin .admin-health-list dd { overflow-wrap: anywhere; }
+.fx-admin .fx-filters input { flex: 1 1 15rem; min-width: 0; }
+.fx-admin .fx-filters select { flex: 0 1 auto; min-width: 0; }
+.fx-admin .fx-form-actions { flex-wrap: wrap; }
+
+.admin-money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .35em;
+  font-size: clamp(17px, 2.2vw, 30px);
+  font-variant-numeric: tabular-nums;
+}
+.admin-money > span { color: inherit; white-space: nowrap; overflow-wrap: normal; }
+.admin-money > small { font-size: .65em; }
+.admin-table-cue { display: none; }
+.fx-admin .fx-table-wrap:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+
+@media (max-width: 1080px) {
+  .admin-table-cue { display: block; color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .admin-apartment-table .fx-table th:first-child,
+  .admin-apartment-table .fx-table td:first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 155px;
+    background: #fff;
+    box-shadow: 1px 0 0 var(--line);
+  }
 }
 
+.admin-monitoring-details {
+  margin-top: 18px;
+}
+.admin-monitoring-details dt { color: var(--muted); margin-bottom: 4px; }
+.admin-monitoring-details dd { font-weight: 600; }
 .admin-footer {
   padding: 18px 32px;
   border-top: 1px solid var(--line);
   background: white;
   color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-category-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-category-card .fx-icon-box,
+.admin-notice-icon {
+  border-radius: 50%;
+  color: var(--green);
+  background: var(--mint);
+}
+
+.admin-category-card:nth-child(3n + 1) .fx-icon-box,
+.admin-notice-icon.blue { background: #dbeafe; }
+.admin-category-card:nth-child(3n + 2) .fx-icon-box,
+.admin-notice-icon.amber { background: #fff2c4; }
+.admin-notice-icon.red { background: #fee2e2; }
+.admin-notice-icon.gray { background: #f0f1f3; }
+
+.admin-category-counts {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: auto;
+}
+
+.admin-category-counts strong { color: var(--green); }
+
+.admin-property-summary {
+  display: grid;
+  grid-template-columns: minmax(80px, 135px) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.admin-property-icon {
+  display: grid;
+  place-items: center;
+  min-height: 110px;
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--green);
+}
+
+.admin-property-summary dl { margin-top: 16px; }
+.admin-property-summary dt { color: var(--muted); margin-bottom: 5px; }
+.admin-property-summary dd { font-weight: 600; }
+
+.admin-trend.admin-home-growth { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.admin-trend-blue span { background: #3b82f6; }
+.admin-home-subscriptions .fx-donut.admin-plan-ring { background: conic-gradient(#00654e 72%, #3b82f6 72% 96%, #f59e0b 96%); }
+.fx-donut.admin-health-ring { background: conic-gradient(var(--green) 92%, var(--mint) 92%); }
+.admin-health-list div { display: flex; justify-content: space-between; gap: 10px; margin-top: 9px; }
+.admin-plain-list { list-style: none; }
+
+.admin-notices { display: grid; gap: 10px; }
+.admin-notice-dot { width: 8px; flex: 0 0 8px; }
+.admin-notice-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; }
+.admin-notices .admin-notice-action { text-align: right; flex: 0 0 auto; }
+.admin-notice-action small { display: block; color: var(--muted); }
+
+.admin-settings-layout {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.admin-settings-nav { display: grid; gap: 7px; }
+.admin-settings-nav button { border: 0; border-radius: 8px; background: transparent; text-align: left; padding: 10px; }
+.admin-settings-nav button.selected { background: var(--mint); color: var(--green); }
+.admin-profile-form { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; }
+
+@media (max-width: 650px) {
+  .admin-settings-layout, .admin-property-summary { grid-template-columns: 1fr; }
+  .admin-notices .fx-notification { flex-wrap: wrap; }
 }
 
 .admin-plans {
@@ -105,20 +226,37 @@
   border: 0;
 }
 
-@media (max-width: 760px) {
-  .fx-admin .fx-sidebar nav {
-    display: flex;
-    margin-top: 8px;
-  }
-  .admin-signout {
-    grid-auto-flow: column;
+@media (max-width: 900px) {
+  .fx-manager.fx-admin { display: block; }
+  .admin-mobile-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .admin-menu-toggle {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    padding-top: 8px;
+    gap: 8px;
+    padding: 0 12px;
+    min-height: 44px;
+    flex-shrink: 0;
+    border: 1px solid #ffffff60;
+    border-radius: 8px;
+    color: white;
+    background: transparent;
   }
 }
 @media (max-width: 440px) {
   .admin-status-layout {
     grid-template-columns: 1fr;
   }
+  .fx-admin .fx-content,
+  .fx-admin .fx-page-header,
+  .admin-footer { padding-inline: 14px; }
+  .fx-admin .fx-filters > * { flex: 1 1 100%; width: 100%; }
+  .fx-admin .fx-detail-grid,
+  .admin-profile-form { grid-template-columns: minmax(0, 1fr); }
+  .fx-admin .fx-stats,
+  .fx-admin .fx-stats.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx-admin .fx-stat { padding: 14px; }
+  .fx-admin .fx-stat strong { font-size: 22px; }
+  .admin-health-list div { flex-wrap: wrap; }
+  .admin-notices .fx-notification > div:not(.admin-notice-action) { flex-basis: calc(100% - 85px); min-width: 0; }
+  .admin-notices .admin-notice-action { margin-left: auto; }
 }

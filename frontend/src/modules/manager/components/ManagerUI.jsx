@@ -52,8 +52,9 @@ export function FilterBar({ search, onSearch, placeholder, filters = [], action 
   return <div className="fx-filters"><input aria-label="Search" type="search" placeholder={placeholder || "Search..."} value={search} onChange={event => onSearch(event.target.value)} />{filters.map(filter => <select key={filter.label} aria-label={filter.label} value={filter.value} onChange={event => filter.onChange(event.target.value)}><option value="">All {filter.label}</option>{filter.options.map(option => <option key={option}>{option}</option>)}</select>)}{action}</div>;
 }
 
-export function DataTable({ columns, rows, empty = "No items found" }) {
-  return <div className="fx-table-wrap"><table className="fx-table"><thead><tr>{columns.map(column => <th key={column.key}>{column.label}</th>)}</tr></thead><tbody>{rows.length ? rows.map((row, index) => <tr key={row.id ?? index}>{columns.map(column => <td key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>)}</tr>) : <tr><td colSpan={columns.length} className="fx-empty">{empty}</td></tr>}</tbody></table></div>;
+export function DataTable({ columns, rows, empty = "No items found", scrollLabel }) {
+  return <div className="fx-table-wrap" tabIndex={scrollLabel ? 0 : undefined}
+    role={scrollLabel ? "region" : undefined} aria-label={scrollLabel}><table className="fx-table"><thead><tr>{columns.map(column => <th key={column.key}>{column.label}</th>)}</tr></thead><tbody>{rows.length ? rows.map((row, index) => <tr key={row.id ?? index}>{columns.map(column => <td key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>)}</tr>) : <tr><td colSpan={columns.length} className="fx-empty">{empty}</td></tr>}</tbody></table></div>;
 }
 
 export function Field({ label, value, onChange, type = "text", options, required = false, placeholder, name, pattern }) {

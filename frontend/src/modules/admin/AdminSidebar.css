@@ -1,0 +1,164 @@
+.fx-admin .admin-sidebar {
+  --admin-nav-text: #e1f0eb;
+  --admin-nav-muted: #abd0c4;
+  position: sticky;
+  top: 0;
+  width: 248px;
+  min-width: 248px;
+  height: 100dvh;
+  min-height: 0;
+  padding: 16px 12px 12px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #005b47 0%, #004437 58%, #00342b 100%);
+}
+
+.admin-sidebar .admin-mobile-header { flex: none; }
+.admin-sidebar .admin-menu-toggle { display: none; }
+
+.admin-sidebar .fx-brand {
+  margin: 0 0 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  background: #ffffff0e;
+  gap: 12px;
+}
+
+.admin-sidebar .fx-brand .fx-logo { width: 30px; height: 34px; min-width: 30px; }
+.admin-sidebar .fx-brand strong { font-size: 23px; }
+.admin-sidebar .fx-brand small { font-size: 11px; margin-top: 4px; color: var(--admin-nav-muted); }
+
+.fx-admin .admin-sidebar nav {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 5px -4px 0 0;
+  padding: 3px 4px 12px 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #82beb580 transparent;
+}
+
+.admin-sidebar .fx-nav-group { display: grid; gap: 3px; margin: 0; }
+.admin-sidebar .fx-nav-heading {
+  display: block;
+  margin: 0;
+  padding: 0 10px 5px;
+  color: var(--admin-nav-muted);
+  font-size: 10px;
+  letter-spacing: .09em;
+}
+
+.admin-sidebar .fx-nav {
+  position: relative;
+  min-height: 38px;
+  gap: 9px;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--admin-nav-text);
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.fx-admin .admin-sidebar .fx-nav .admin-nav-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+  color: #c5eee3;
+}
+
+.fx-admin .admin-sidebar .fx-nav .admin-nav-label {
+  flex: auto;
+  width: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.admin-sidebar .fx-nav:hover { background: #ffffff14; }
+.admin-sidebar .fx-nav.active {
+  background: #c6ffe226;
+  border-color: #cffbed3c;
+  color: #fff;
+  font-weight: 700;
+}
+
+.admin-sidebar .fx-nav.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #9df0d2;
+}
+
+.fx-admin .admin-sidebar .fx-nav.active .admin-nav-icon { background: #bfffdf20; color: #fff; }
+
+.admin-sidebar .admin-signout {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0;
+  padding: 10px 8px;
+  border-top: 1px solid #ffffff26;
+}
+
+.admin-sidebar-account { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.admin-sidebar-account div { min-width: 0; }
+.admin-sidebar-account strong,
+.admin-sidebar-account small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-sidebar-account strong { color: white; font-size: 13px; }
+.admin-sidebar-account small { color: var(--admin-nav-muted); font-size: 11px; margin-top: 3px; }
+
+.admin-sidebar-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: #d1f5e8;
+  color: #004b3a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin-sidebar-logout {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  height: 38px;
+  border: 1px solid #ffffff35;
+  border-radius: 8px;
+  color: white;
+  background: #ffffff0d;
+}
+.admin-sidebar-logout:hover { background: #ffffff23; }
+.admin-sidebar-logout:focus-visible,
+.admin-sidebar .admin-menu-toggle:focus-visible { outline: 2px solid #a5efda; outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .fx-admin .admin-sidebar { position: static; width: 100%; min-width: 0; height: auto; padding: 10px 12px; }
+  .admin-sidebar .admin-mobile-header .fx-brand { margin: 0; padding: 8px 10px; }
+  .admin-sidebar .admin-menu-toggle { display: inline-flex; }
+  .fx-admin .admin-sidebar nav { display: none; margin: 10px 0 0; padding: 3px 0 10px; overflow: visible; }
+  .fx-admin .admin-sidebar nav.admin-menu-open {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+  }
+  .admin-sidebar .fx-nav { min-height: 44px; }
+  .admin-sidebar .admin-signout { display: none; }
+  .admin-sidebar .admin-signout.admin-menu-open { display: flex; }
+  .admin-sidebar-logout { flex-basis: 44px; height: 44px; }
+}

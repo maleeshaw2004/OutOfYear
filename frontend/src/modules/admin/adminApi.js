@@ -24,5 +24,9 @@ export function readAdminNotice(id) {
 export const money = new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR" });
 
 export function adminError(failure, fallback) {
+  if (failure.response?.status === 401) return "Your session has ended. Sign in again.";
+  if (failure.response?.status === 403) return "You do not have permission to perform this action.";
+  if (failure.code === "ECONNABORTED") return "The request timed out. Please try again.";
+  if (failure.code === "ERR_NETWORK") return "Could not reach Spring Boot. Check that the backend is running.";
   return failure.response?.data?.message || fallback;
 }

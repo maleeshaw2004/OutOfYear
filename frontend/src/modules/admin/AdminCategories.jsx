@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Droplet, Fan, Hammer, Lightbulb, Paintbrush, Plus, ShieldCheck, Wrench, Zap } from "lucide-react";
-import { Action, Badge, Card, DataTable, FilterBar, Page } from "../manager/components/ManagerUI";
+import { Action, Badge, Card, FilterBar, Page } from "../manager/components/ManagerUI";
 import { useManagerList } from "../manager/hooks/useManagerList";
 import { AdminField, LoadState } from "./AdminShared";
 import { adminError, getAdmin, saveAdmin } from "./adminApi";
@@ -14,25 +14,24 @@ function CategoryIcon({ name }) {
   return <Icon size={20} aria-hidden="true" />;
 }
 
-const columns = [
-  { key: "name", label: "Category", render: row => <span className="admin-category-name">
-    <CategoryIcon name={row.icon} /> {row.name}
-  </span> },
-  { key: "description", label: "Description" },
-  { key: "tickets", label: "Tickets" },
-  { key: "active", label: "Status", render: row => <Badge tone={row.active ? "green" : "gray"}>{row.active ? "Active" : "Inactive"}</Badge> },
-  { key: "actions", label: "Actions", render: row => <Link className="fx-text-link" to={row.id + "/edit"}>Edit</Link> },
-];
-
 export function Categories() {
   const { items, loading, error, refresh } = useManagerList(loadCategories, "Could not load categories.");
   const [search, setSearch] = useState("");
-  return <Page title="Categories" subtitle="Manage maintenance categories"
+  const rows = items.filter(row => row.name.toLowerCase().includes(search.trim().toLowerCase()));
+  return <Page title="Master Categories" subtitle="Default maintenance categories"
     action={<Action icon={Plus} to="new">Add Category</Action>}>
     {loading || error ? <LoadState loading={loading} error={error} retry={refresh} /> : <>
       <FilterBar search={search} onSearch={setSearch} placeholder="Search categories" />
-      <Card><DataTable rows={items.filter(row => row.name.toLowerCase().includes(search.trim().toLowerCase()))}
-        columns={columns} empty="No categories found." /></Card>
+      <div className="fx-grid four">{rows.map(row => <Card key={row.id} className="admin-category-card">
+        <div className="fx-card-heading"><span className="fx-icon-box"><CategoryIcon name={row.icon} /></span>
+          <Link className="fx-text-link" to={row.id + "/edit"} aria-label={"Edit " + row.name}>Edit</Link></div>
+        <h2>{row.name}</h2>
+        <p className="fx-muted">{row.description}</p>
+        {!row.active && <Badge tone="gray">Inactive</Badge>}
+        <div className="admin-category-counts"><span>{row.properties} apartments</span>
+          <strong>{row.tickets.toLocaleString()} tickets</strong></div>
+      </Card>)}</div>
+      {!rows.length && <Card><p>No categories found.</p></Card>}
     </>}
   </Page>;
 }
