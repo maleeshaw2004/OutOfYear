@@ -2,12 +2,11 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "../modules/auth/pages/Login";
 
-import ResidentDashboard from "../modules/residents/ResidentDashboard";
+import residentRoutes from "./ResidentRoutes";
 
 import ManagerRegister from "../modules/auth/pages/ManagerRegister";
 import ResidentRegister from "../modules/residents/ResidentRegister";
 
-import ProtectedRoute from "./ProtectedRoute";
 import managerRoutes from "./ManagerRoutes";
 import adminRoutes from "./AdminRoutes";
 import technicianRoutes from "./TechnicianRoutes";
@@ -40,16 +39,7 @@ function AppRoutes() {
             {adminRoutes}
             {technicianRoutes}
 
-            {/* Resident Dashboard */}
-
-            <Route
-                path="/resident/dashboard"
-                element={
-                    <ProtectedRoute allowedRoles={["RESIDENT"]} loginPortal="community">
-                        <ResidentDashboard />
-                    </ProtectedRoute>
-                }
-            />
+            {residentRoutes}
 
             <Route
                 path="/"
