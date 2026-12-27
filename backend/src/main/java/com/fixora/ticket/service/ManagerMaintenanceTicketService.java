@@ -109,7 +109,12 @@ public class ManagerMaintenanceTicketService {
                                 "ACCEPTED"
                         );
 
+        List<Long> previousTechnicians = jdbc.queryForList("""
+                SELECT previous_technician_id FROM repair_reassignment_requests
+                WHERE ticket_id=? AND assigned_at IS NULL AND previous_technician_id IS NOT NULL
+                """, Long.class, ticketId);
         return assignments.stream()
+                .filter(assignment -> !previousTechnicians.contains(assignment.getTechnician().getId()))
                 .filter(assignment -> isAvailable(assignment.getTechnician()))
                 .map(assignment -> {
 
