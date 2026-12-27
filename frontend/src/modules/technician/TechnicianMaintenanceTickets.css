@@ -162,6 +162,15 @@
     gap: 10px;
 }
 
+.tech-job-actions { display: grid; gap: 16px; margin-top: 18px; }
+.tech-job-actions section, .tech-job-actions fieldset {
+    border: 1px solid #d8e9e2;
+    border-radius: 10px;
+    padding: 14px;
+}
+.tech-job-actions textarea { display: block; box-sizing: border-box; width: 100%; min-height: 80px; margin-block: 6px; }
+.tech-job-actions button { cursor: pointer; }
+
 .technician-ticket-actions button {
     border: none;
     border-radius: 9px;

@@ -2,6 +2,8 @@ import api from "../../lib/api";
 import { useManagerList } from "../manager/hooks/useManagerList";
 import { useCallback, useEffect, useState } from "react";
 import TechnicianSidebar from "./TechnicianSidebar";
+import { Link, useParams } from "react-router-dom";
+import TechnicianJobActions from "./TechnicianJobActions";
 
 import {
     getMyMaintenanceTickets,
@@ -12,6 +14,7 @@ import {
 import "./TechnicianMaintenanceTickets.css";
 
 function TechnicianMaintenanceTickets() {
+    const { id } = useParams();
 
     const [tickets, setTickets] = useState([]);
 
@@ -39,7 +42,7 @@ function TechnicianMaintenanceTickets() {
 
             const data = await getMyMaintenanceTickets();
 
-            setTickets(Array.isArray(data) ? data : []);
+            setTickets(Array.isArray(data) ? data.filter(ticket => String(ticket.id) === id) : []);
 
         } catch (err) {
 
@@ -54,7 +57,7 @@ function TechnicianMaintenanceTickets() {
 
         }
 
-    }, []);
+    }, [id]);
 
 
     useEffect(() => {
@@ -217,7 +220,8 @@ function TechnicianMaintenanceTickets() {
                                 MAINTENANCE WORKSPACE
                             </span>
 
-                            <h1>My Maintenance Tickets</h1>
+                            <h1>Job Details</h1>
+                            <Link to="/technician/maintenance-tickets">← Back to My Worklist</Link>
 
                             <p>
                                 View and manage maintenance tasks assigned to you.
@@ -453,6 +457,7 @@ function TechnicianMaintenanceTickets() {
 
                                     </div>
 
+                                    <TechnicianJobActions key={ticket.id} ticket={ticket} refresh={loadTickets} />
 
                                     {/* Reject Ticket Form */}
 
