@@ -27,6 +27,11 @@ public class MaintenanceTicketController {
 
     // Resident: Create maintenance ticket
 
+    @GetMapping("/resident/maintenance-tickets/categories")
+    public List<String> categories(Authentication authentication) {
+        return ticketService.availableCategories((User) authentication.getPrincipal());
+    }
+
     @PostMapping(
             value = "/resident/maintenance-tickets",
             consumes = "multipart/form-data"

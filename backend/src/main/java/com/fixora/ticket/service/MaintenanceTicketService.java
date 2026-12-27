@@ -34,6 +34,7 @@ import java.util.UUID;
 @Service
 public class MaintenanceTicketService {
     private final TicketActivityService activity;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private final MaintenanceTicketRepository ticketRepository;
     private final MaintenanceNotificationRepository notificationRepository;
@@ -45,13 +46,19 @@ public class MaintenanceTicketService {
     @Value("${fixora.upload.ticket-dir:uploads/maintenance-tickets}")
     private String uploadDirectory;
 
+    public List<String> availableCategories(User resident) {
+        requireRole(resident, "RESIDENT");
+        return jdbc.queryForList("SELECT name FROM maintenance_categories WHERE active ORDER BY lower(name)", String.class);
+    }
+
     public MaintenanceTicketService(
             MaintenanceTicketRepository ticketRepository,
             MaintenanceNotificationRepository notificationRepository,
             ResidentPropertyRepository residentPropertyRepository,
             ManagerPropertyRepository managerPropertyRepository,
-            UnitRepository unitRepository, TicketActivityService activity) {
+            UnitRepository unitRepository, TicketActivityService activity, org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this.activity = activity;
+        this.jdbc = jdbc;
 
         this.ticketRepository = ticketRepository;
         this.notificationRepository = notificationRepository;
@@ -87,12 +94,23 @@ public class MaintenanceTicketService {
                     "Title cannot exceed 150 characters."
             );
         }
+        if (category.strip().length() > 50 || description.strip().length() > 4000) {
+            throw new IllegalArgumentException("Use at most 50 characters for the category and 4,000 for the description.");
+        }
+        if (propertyId == null || propertyId <= 0 || unitId == null || unitId <= 0) {
+            throw new IllegalArgumentException("Choose an approved property and room.");
+        }
+        List<String> matchingCategories = jdbc.queryForList("""
+                SELECT name FROM maintenance_categories WHERE active AND lower(name)=lower(?)
+                """, String.class, category.strip());
+        if (matchingCategories.isEmpty()) throw new IllegalArgumentException("Choose an available maintenance category.");
+        category = matchingCategories.get(0);
 
         if (priority == null || priority.isBlank()) {
             priority = "MEDIUM";
         }
 
-        priority = priority.toUpperCase();
+        priority = priority.strip().toUpperCase(java.util.Locale.ROOT);
 
         if (!List.of("LOW", "MEDIUM", "HIGH", "URGENT")
                 .contains(priority)) {
