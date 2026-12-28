@@ -7,6 +7,10 @@ import java.time.LocalDateTime;
 public class MaintenanceTicketResponse {
 
     private Long id;
+    private String buildingName;
+    private java.time.LocalDate dueDate;
+    private Integer estimatedMinutes;
+    private String assignmentNote;
 
     private String title;
     private String category;
@@ -34,8 +38,16 @@ public class MaintenanceTicketResponse {
     private LocalDateTime createdAt;
 
     public MaintenanceTicketResponse(MaintenanceTicket ticket) {
+        this(ticket, false);
+    }
+
+    public MaintenanceTicketResponse(MaintenanceTicket ticket, boolean managerView) {
 
         this.id = ticket.getId();
+        this.buildingName = ticket.getUnit().getFloor().getBuilding().getBuildingName();
+        this.dueDate = ticket.getDueDate();
+        this.estimatedMinutes = ticket.getEstimatedMinutes();
+        this.assignmentNote = managerView ? ticket.getAssignmentNote() : null;
 
         this.title = ticket.getTitle();
         this.category = ticket.getCategory();
@@ -73,6 +85,11 @@ public class MaintenanceTicketResponse {
 
         this.createdAt = ticket.getCreatedAt();
     }
+
+    public String getBuildingName() { return buildingName; }
+    public java.time.LocalDate getDueDate() { return dueDate; }
+    public Integer getEstimatedMinutes() { return estimatedMinutes; }
+    public String getAssignmentNote() { return assignmentNote; }
 
     public Long getId() {
         return id;

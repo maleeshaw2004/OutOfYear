@@ -137,7 +137,7 @@ function TechnicianRegister() {
 
             setTimeout(() => {
 
-                navigate("/login");
+                navigate("/login/community");
 
             }, 2000);
 
@@ -483,7 +483,7 @@ function TechnicianRegister() {
                     <p>
                         Already have an account?
                         {" "}
-                        <Link to="/login">
+                        <Link to="/login/community">
                             Login
                         </Link>
                     </p>

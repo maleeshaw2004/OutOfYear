@@ -1,5 +1,9 @@
+import api from "../../lib/api";
+import { useManagerList } from "../manager/hooks/useManagerList";
 import { useCallback, useEffect, useState } from "react";
 import TechnicianSidebar from "./TechnicianSidebar";
+import { Link, useParams } from "react-router-dom";
+import TechnicianJobActions from "./TechnicianJobActions";
 
 import {
     getMyMaintenanceTickets,
@@ -10,6 +14,7 @@ import {
 import "./TechnicianMaintenanceTickets.css";
 
 function TechnicianMaintenanceTickets() {
+    const { id } = useParams();
 
     const [tickets, setTickets] = useState([]);
 
@@ -37,7 +42,7 @@ function TechnicianMaintenanceTickets() {
 
             const data = await getMyMaintenanceTickets();
 
-            setTickets(Array.isArray(data) ? data : []);
+            setTickets(Array.isArray(data) ? data.filter(ticket => String(ticket.id) === id) : []);
 
         } catch (err) {
 
@@ -52,12 +57,13 @@ function TechnicianMaintenanceTickets() {
 
         }
 
-    }, []);
+    }, [id]);
 
 
     useEffect(() => {
 
-        loadTickets();
+        const timer = window.setTimeout(loadTickets, 0);
+        return () => window.clearTimeout(timer);
 
     }, [loadTickets]);
 
@@ -214,7 +220,8 @@ function TechnicianMaintenanceTickets() {
                                 MAINTENANCE WORKSPACE
                             </span>
 
-                            <h1>My Maintenance Tickets</h1>
+                            <h1>Job Details</h1>
+                            <Link to="/technician/maintenance-tickets">← Back to My Worklist</Link>
 
                             <p>
                                 View and manage maintenance tasks assigned to you.
@@ -432,28 +439,9 @@ function TechnicianMaintenanceTickets() {
                                             )}
 
 
-                                            {/* IN_PROGRESS Ticket Action */}
-
-                                            {ticket.ticketStatus === "IN_PROGRESS" && (
-
-                                                <button
-                                                    type="button"
-                                                    className="technician-ticket-complete"
-                                                    disabled={processingId === ticket.id}
-                                                    onClick={() =>
-                                                        handleStatusUpdate(
-                                                            ticket.id,
-                                                            "COMPLETED"
-                                                        )
-                                                    }
-                                                >
-                                                    {processingId === ticket.id
-                                                        ? "Updating..."
-                                                        : "Mark as Completed"}
-                                                </button>
-
-                                            )}
-
+                                            {ticket.ticketStatus === "IN_PROGRESS" && <SubmitReview
+                                                ticketId={ticket.id} onSubmitted={loadTickets} />}
+                                            {ticket.ticketStatus === "PENDING_REVIEW" && <p>Waiting for manager review.</p>}
 
                                             {/* COMPLETED Ticket */}
 
@@ -469,6 +457,7 @@ function TechnicianMaintenanceTickets() {
 
                                     </div>
 
+                                    <TechnicianJobActions key={ticket.id} ticket={ticket} refresh={loadTickets} />
 
                                     {/* Reject Ticket Form */}
 
@@ -564,3 +553,39 @@ function TechnicianMaintenanceTickets() {
 }
 
 export default TechnicianMaintenanceTickets;
+
+function SubmitReview({ ticketId, onSubmitted }) {
+    const load = useCallback(async () => {
+        const response = await api.get("/technician/maintenance-tickets/" + ticketId + "/reviews");
+        return response.data;
+    }, [ticketId]);
+    const reviews = useManagerList(load, "Could not load the manager's review notes.");
+    const [notes, setNotes] = useState("");
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+
+    async function submit(event) {
+        event.preventDefault();
+        setError("");
+        if (!notes.trim()) { setError("Enter the work completed."); return; }
+        setBusy(true);
+        try {
+            await api.post("/technician/maintenance-tickets/" + ticketId + "/review", { notes });
+            await onSubmitted();
+        } catch (failure) {
+            setError(failure.response?.data?.message || "Could not submit this repair for review.");
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return <form onSubmit={submit}>
+        {reviews.error && <p role="alert">{reviews.error} <button type="button" onClick={reviews.refresh}>Retry</button></p>}
+        {reviews.items[0]?.decision === "RETURNED" && <p>Manager requested changes: {reviews.items[0].managerNotes}</p>}
+        <label>Work completed
+            <textarea required maxLength={2000} value={notes} onChange={event => setNotes(event.target.value)} />
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <button className="technician-ticket-complete" type="submit" disabled={busy}>Submit for review</button>
+    </form>;
+}

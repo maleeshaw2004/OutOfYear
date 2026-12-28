@@ -57,39 +57,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
 
-            // Extract email from token
-            String email = jwtService.extractEmail(token);
-
-            // Check whether user is already authenticated
-            if (email != null &&
-                    SecurityContextHolder.getContext().getAuthentication() == null) {
-
-                // Find user in database
-                var userOptional = userRepository.findByEmail(email);
-
-                if (userOptional.isPresent() && userOptional.get().isActive()) {
-
-                    var user = userOptional.get();
-
-                    // Validate token
-                    if (jwtService.isTokenValid(token, email)) {
-
-                        // Create authentication object
-                        UsernamePasswordAuthenticationToken authentication =
-                                new UsernamePasswordAuthenticationToken(
-                                        user,
-                                        null,
-                                        user.getRoles()
-                                                .stream()
-                                                .map(role -> new SimpleGrantedAuthority(
-                                                        "ROLE_" + role.getRoleName()))
-                                                .toList()
-                                );
-
-                        // Set authentication
-                        SecurityContextHolder.getContext()
-                                .setAuthentication(authentication);
-                    }
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
+                long userId = jwtService.extractUserId(token);
+                var user = userRepository.findById(userId).orElse(null);
+                if (user != null && user.isActive() && "ACTIVE".equals(user.getAccountStatus())) {
+                    var authorities = user.getRoles().stream()
+                            .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getRoleName()))
+                            .toList();
+                    var authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
 

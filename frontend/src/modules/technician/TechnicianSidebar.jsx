@@ -1,6 +1,8 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { Bell, CalendarDays, History, Star, UserRound } from "lucide-react";
+import brandMark from "../../assets/brand-mark.png";
 
 function TechnicianSidebar({ pendingCount = 0 }) {
 
@@ -37,7 +39,7 @@ function TechnicianSidebar({ pendingCount = 0 }) {
 
         logout();
 
-        navigate("/login", { replace: true });
+        navigate("/login/community", { replace: true });
 
     };
 
@@ -67,12 +69,12 @@ function TechnicianSidebar({ pendingCount = 0 }) {
             <div className="technician-brand">
 
                 <span className="technician-brand-mark">
-                    F
+                    <img src={brandMark} width="30" height="34" alt="" />
                 </span>
 
                 <div>
                     <strong>FIXORA</strong>
-                    <small>HOSTEL MANAGEMENT</small>
+                    <small>TECHNICIAN PORTAL</small>
                 </div>
 
             </div>
@@ -143,13 +145,21 @@ function TechnicianSidebar({ pendingCount = 0 }) {
 
                 <span>⚒</span>
 
-                Maintenance Tickets
+                My Worklist
 
             </NavLink>
 
 
             {/* PROFILE AND LOGOUT */}
 
+            {[
+                ["history", "Work History", History], ["performance", "Performance", Star],
+                ["leave", "Request Leave", CalendarDays], ["notifications", "Notifications", Bell],
+                ["profile", "My Profile", UserRound],
+            ].map(([path, label, Icon]) => <NavLink key={path} to={"/technician/" + path}
+                className={({ isActive }) => `technician-nav-item ${isActive ? "active" : ""}`}>
+                <Icon size={17} aria-hidden="true" />{label}
+            </NavLink>)}
             <div className="technician-sidebar-bottom">
 
                 <div className="technician-avatar">

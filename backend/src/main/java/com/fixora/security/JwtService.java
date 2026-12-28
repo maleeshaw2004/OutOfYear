@@ -29,20 +29,19 @@ public class JwtService {
     }
 
     // Generate JWT Token
-    public String generateToken(String email) {
+    public String generateToken(long userId) {
 
         return Jwts.builder()
-                .subject(email)
+                .subject(Long.toString(userId))
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSigningKey())
                 .compact();
     }
 
-    // Extract Email from Token
-    public String extractEmail(String token) {
-
-        return extractClaims(token).getSubject();
+    // The parser verifies the signature and expiration before we use the ID.
+    public long extractUserId(String token) {
+        return Long.parseLong(extractClaims(token).getSubject());
     }
 
     // Extract Claims from Token
@@ -55,19 +54,4 @@ public class JwtService {
                 .getPayload();
     }
 
-    // Validate JWT Token
-    public boolean isTokenValid(String token, String email) {
-
-        String tokenEmail = extractEmail(token);
-
-        return tokenEmail.equals(email) && !isTokenExpired(token);
-    }
-
-    // Check Token Expiration
-    private boolean isTokenExpired(String token) {
-
-        Date expirationDate = extractClaims(token).getExpiration();
-
-        return expirationDate.before(new Date());
-    }
 }

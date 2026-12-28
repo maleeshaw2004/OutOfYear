@@ -1,0 +1,207 @@
+/* UNIT PANELS */
+
+.unit-add-panel,
+.unit-list-panel {
+    margin-bottom: 22px;
+}
+
+
+/* ADD / EDIT FORM */
+
+.unit-add-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 14px;
+    align-items: end;
+    padding: 20px 24px 10px;
+}
+
+.unit-add-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #596176;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.unit-add-form input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 11px;
+    border: 1px solid #dfe2ec;
+    border-radius: 7px;
+    outline: none;
+    color: #303a52;
+    font-size: 12px;
+}
+
+.unit-add-form input:focus {
+    border-color: #8178e8;
+    box-shadow: 0 0 0 3px rgba(129, 120, 232, 0.12);
+}
+
+
+/* FORM BUTTONS */
+
+.unit-form-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.unit-add-button,
+.unit-cancel-button {
+    min-height: 40px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.unit-add-button {
+    background: #6d63ed;
+    color: white;
+}
+
+.unit-add-button:hover {
+    background: #5950d4;
+}
+
+.unit-cancel-button {
+    background: #eef0f5;
+    color: #596176;
+}
+
+.unit-add-button:disabled,
+.unit-cancel-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+
+/* FORM HINT */
+
+.unit-form-hint {
+    padding: 0 24px 18px;
+    color: #9299aa;
+    font-size: 10px;
+}
+
+
+/* UNIT COUNT */
+
+.unit-count-pill {
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #efedff;
+    color: #6259d6;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* AVAILABILITY STATUS */
+
+.unit-status-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #e8f8ef;
+    color: #188452;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.unit-status-badge.on_hold {
+    background: #fff4e7;
+    color: #c47b2d;
+}
+
+
+/* ACTION BUTTONS */
+
+.unit-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.unit-action-buttons button {
+    padding: 7px 9px;
+    border: none;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.unit-edit-button {
+    background: #efedff;
+    color: #6259d6;
+}
+
+.unit-hold-button {
+    background: #fff4e7;
+    color: #c47b2d;
+}
+
+.unit-release-button {
+    background: #e7f8ef;
+    color: #188452;
+}
+
+.unit-delete-button {
+    background: #fff0f0;
+    color: #c34b4b;
+}
+
+.unit-action-buttons button:hover {
+    opacity: .8;
+}
+
+.unit-action-buttons button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1100px) {
+
+    .unit-add-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 900px) {
+
+    .unit-action-buttons {
+        flex-wrap: wrap;
+    }
+
+}
+
+
+@media (max-width: 620px) {
+
+    .unit-add-form {
+        grid-template-columns: 1fr;
+        padding: 17px;
+    }
+
+    .unit-form-actions {
+        flex-wrap: wrap;
+    }
+
+    .unit-form-hint {
+        padding: 0 17px 17px;
+    }
+
+}

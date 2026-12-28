@@ -76,6 +76,26 @@ public class MaintenanceTicket {
         updatedAt = LocalDateTime.now();
     }
 
+    private java.time.LocalDate dueDate;
+
+    public java.time.LocalDate getDueDate() { return dueDate; }
+    public void setDueDate(java.time.LocalDate value) { this.dueDate = value; }
+
+    private Integer estimatedMinutes;
+
+    public Integer getEstimatedMinutes() { return estimatedMinutes; }
+    public void setEstimatedMinutes(Integer value) { this.estimatedMinutes = value; }
+
+    private String assignmentNote;
+
+    public String getAssignmentNote() { return assignmentNote; }
+    public void setAssignmentNote(String value) { this.assignmentNote = value; }
+
+    private java.time.Instant archivedAt;
+
+    public java.time.Instant getArchivedAt() { return archivedAt; }
+    public void setArchivedAt(java.time.Instant value) { this.archivedAt = value; }
+
     public Long getId() {
         return id;
     }

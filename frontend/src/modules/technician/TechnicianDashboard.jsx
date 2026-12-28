@@ -59,7 +59,8 @@ function TechnicianDashboard() {
     }, []);
 
     useEffect(() => {
-        loadAssignments();
+        const timer = window.setTimeout(loadAssignments, 0);
+        return () => window.clearTimeout(timer);
     }, [loadAssignments]);
 
     // Accept assignment

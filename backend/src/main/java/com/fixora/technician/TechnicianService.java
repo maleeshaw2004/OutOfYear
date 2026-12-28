@@ -16,6 +16,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -88,6 +90,16 @@ public class TechnicianService {
         String storedDocumentPath =
                 storeQualificationDocument(
                         request.getQualificationDocument());
+
+        // The manager flow also saves skills and a property invitation in this transaction.
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != STATUS_COMMITTED) {
+                    deleteStoredFile(storedDocumentPath);
+                }
+            }
+        });
 
         try {
 

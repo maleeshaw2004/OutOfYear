@@ -27,6 +27,11 @@ public class MaintenanceTicketController {
 
     // Resident: Create maintenance ticket
 
+    @GetMapping("/resident/maintenance-tickets/categories")
+    public List<String> categories(Authentication authentication) {
+        return ticketService.availableCategories((User) authentication.getPrincipal());
+    }
+
     @PostMapping(
             value = "/resident/maintenance-tickets",
             consumes = "multipart/form-data"
@@ -47,6 +52,7 @@ public class MaintenanceTicketController {
             @RequestParam String description,
 
             @RequestParam(required = false) String priority,
+            @RequestParam(defaultValue = "false") boolean allowSimilar,
 
             @RequestParam(required = false) MultipartFile photo) {
 
@@ -60,8 +66,15 @@ public class MaintenanceTicketController {
                 category,
                 description,
                 priority,
-                photo
+                photo,
+                allowSimilar
         );
+    }
+
+    @GetMapping("/resident/maintenance-tickets/similar")
+    public List<MaintenanceTicketService.SimilarTicket> similar(Authentication authentication,
+                                                               @RequestParam long unitId, @RequestParam String title) {
+        return ticketService.similarTickets((User) authentication.getPrincipal(), unitId, title);
     }
 
     // Resident: View own tickets

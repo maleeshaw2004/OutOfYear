@@ -4,7 +4,9 @@ import com.fixora.dto.ManagerUnitRequest;
 import com.fixora.dto.ManagerUnitResponse;
 import com.fixora.entity.User;
 import com.fixora.resident.ResidentPropertyRepository;
+import com.fixora.ticket.repository.MaintenanceTicketRepository;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,18 +24,21 @@ public class ManagerUnitService {
     private final ManagerPropertyRepository managerPropertyRepository;
 
     private final ResidentPropertyRepository residentPropertyRepository;
+    private final MaintenanceTicketRepository ticketRepository;
 
 
     public ManagerUnitService(
             UnitRepository unitRepository,
             FloorRepository floorRepository,
             ManagerPropertyRepository managerPropertyRepository,
-            ResidentPropertyRepository residentPropertyRepository) {
+            ResidentPropertyRepository residentPropertyRepository,
+            MaintenanceTicketRepository ticketRepository) {
 
         this.unitRepository = unitRepository;
         this.floorRepository = floorRepository;
         this.managerPropertyRepository = managerPropertyRepository;
         this.residentPropertyRepository = residentPropertyRepository;
+        this.ticketRepository = ticketRepository;
     }
 
 
@@ -89,7 +94,7 @@ public class ManagerUnitService {
 
     private Unit findUnit(Long unitId) {
 
-        return unitRepository.findById(unitId)
+        return unitRepository.findLockedById(unitId)
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
@@ -171,7 +176,7 @@ public class ManagerUnitService {
 
         validatePropertyOwnership(manager, propertyId);
 
-        String unitNumber = request.unitNumber().trim();
+        String unitNumber = roomField(request.unitNumber(), "Room number");
 
         if (unitRepository.existsByFloorIdAndUnitNumber(
                 floor.getId(),
@@ -186,10 +191,10 @@ public class ManagerUnitService {
         Unit unit = new Unit(
                 floor,
                 unitNumber,
-                request.unitType()
+                roomField(request.unitType(), "Room type")
         );
 
-        Unit savedUnit = unitRepository.save(unit);
+        Unit savedUnit = saveUnit(unit);
 
         return mapToResponse(savedUnit);
     }
@@ -242,9 +247,14 @@ public class ManagerUnitService {
                     .getId();
 
             validatePropertyOwnership(manager, newPropertyId);
+            // Applications and tickets keep the original property ID.
+            if (!currentPropertyId.equals(newPropertyId)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "A room can only move between floors in the same property.");
+            }
         }
 
-        String newUnitNumber = request.unitNumber().trim();
+        String newUnitNumber = roomField(request.unitNumber(), "Room number");
 
         if (unitRepository.existsByFloorIdAndUnitNumberAndIdNot(
                 newFloor.getId(),
@@ -261,9 +271,9 @@ public class ManagerUnitService {
 
         unit.setUnitNumber(newUnitNumber);
 
-        unit.setUnitType(request.unitType());
+        unit.setUnitType(roomField(request.unitType(), "Room type"));
 
-        Unit updatedUnit = unitRepository.save(unit);
+        Unit updatedUnit = saveUnit(unit);
 
         return mapToResponse(updatedUnit);
     }
@@ -305,6 +315,11 @@ public class ManagerUnitService {
                     HttpStatus.CONFLICT,
                     "Cannot delete this unit because application history exists"
             );
+        }
+
+        if (ticketRepository.existsByUnitId(unitId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot delete this room because it has maintenance ticket history.");
         }
 
         unitRepository.delete(unit);
@@ -417,6 +432,22 @@ public class ManagerUnitService {
                 unit.getUnitType(),
                 unit.getAvailabilityStatus()
         );
+    }
+
+    private String roomField(String value, String label) {
+        String text = value == null ? null : value.trim();
+        if (text != null && text.length() > 50) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + " must be 50 characters or less.");
+        }
+        return text;
+    }
+
+    private Unit saveUnit(Unit unit) {
+        try {
+            return unitRepository.saveAndFlush(unit);
+        } catch (DataIntegrityViolationException error) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This room number is already used on this floor.");
+        }
     }
 
 }

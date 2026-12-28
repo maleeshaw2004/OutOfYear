@@ -1,6 +1,7 @@
 package com.fixora.ticket.controller;
 
 import com.fixora.entity.User;
+import com.fixora.resident.ResidentPortalService;
 
 import com.fixora.ticket.dto.MaintenanceTicketResponse;
 import com.fixora.ticket.service.TechnicianMaintenanceTicketService;
@@ -18,11 +19,13 @@ import java.util.Map;
 public class TechnicianMaintenanceTicketController {
 
     private final TechnicianMaintenanceTicketService ticketService;
+    private final ResidentPortalService conversations;
 
     public TechnicianMaintenanceTicketController(
-            TechnicianMaintenanceTicketService ticketService) {
+            TechnicianMaintenanceTicketService ticketService, ResidentPortalService conversations) {
 
         this.ticketService = ticketService;
+        this.conversations = conversations;
     }
 
     // Technician: View assigned maintenance tickets
@@ -74,4 +77,16 @@ public class TechnicianMaintenanceTicketController {
                 rejectionReason
         );
     }
+    @GetMapping("/{ticketId}/comments")
+    public List<Map<String, Object>> comments(Authentication auth, @PathVariable long ticketId) {
+        return conversations.technicianComments(((User) auth.getPrincipal()).getId(), ticketId);
+    }
+
+    @PostMapping("/{ticketId}/comments")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void reply(Authentication auth, @PathVariable long ticketId, @RequestBody Reply request) {
+        conversations.reply(((User) auth.getPrincipal()).getId(), ticketId, request.message());
+    }
+
+    public record Reply(String message) {}
 }

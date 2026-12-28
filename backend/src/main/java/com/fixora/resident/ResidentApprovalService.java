@@ -103,7 +103,7 @@ public class ResidentApprovalService {
             Long managerId) {
 
         ResidentProperty application =
-                residentPropertyRepository.findById(applicationId)
+                residentPropertyRepository.findLockedById(applicationId)
                 .orElseThrow(() ->
                         new RuntimeException("Application not found!"));
 
@@ -126,11 +126,12 @@ public class ResidentApprovalService {
                     "This application has already been processed!");
         }
 
+        // Serialize account status updates even for two applications from the same resident.
+        User resident = userRepository.findLockedById(application.getResident().getId())
+                .orElseThrow(() -> new IllegalArgumentException("Resident not found."));
+
         application.setApplicationStatus("APPROVED");
-
         residentPropertyRepository.save(application);
-
-        User resident = application.getResident();
 
         resident.setAccountStatus("ACTIVE");
         resident.setIsActive(true);
@@ -150,7 +151,7 @@ public class ResidentApprovalService {
             Long managerId) {
 
         ResidentProperty application =
-                residentPropertyRepository.findById(applicationId)
+                residentPropertyRepository.findLockedById(applicationId)
                 .orElseThrow(() ->
                         new RuntimeException("Application not found!"));
 
@@ -173,11 +174,12 @@ public class ResidentApprovalService {
                     "This application has already been processed!");
         }
 
+        // Serialize account status updates even for two applications from the same resident.
+        User resident = userRepository.findLockedById(application.getResident().getId())
+                .orElseThrow(() -> new IllegalArgumentException("Resident not found."));
+
         application.setApplicationStatus("REJECTED");
-
         residentPropertyRepository.save(application);
-
-        User resident = application.getResident();
 
         boolean hasApprovedApplication =
                 residentPropertyRepository
