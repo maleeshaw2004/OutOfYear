@@ -1,3 +1,4 @@
+
 package com.fixora.ticket.repository;
 
 import com.fixora.ticket.entity.MaintenanceNotification;
@@ -14,4 +15,6 @@ public interface MaintenanceNotificationRepository
 
     List<MaintenanceNotification>
     findByUserIdAndIsReadFalseOrderByCreatedAtDesc(Long userId);
+
+    long countByUserIdAndIsReadFalse(Long userId);
 }
