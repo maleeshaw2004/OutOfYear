@@ -8,6 +8,7 @@ dist/
 
 # Backend
 target/
+backend/startup-log.txt
 
 # Uploads and local data
 uploads/
@@ -20,3 +21,6 @@ uploads/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local backend configuration
+backend/src/main/resources/application.properties
