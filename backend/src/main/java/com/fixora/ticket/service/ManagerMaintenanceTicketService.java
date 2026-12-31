@@ -21,6 +21,9 @@ import com.fixora.ticket.repository.MaintenanceTicketRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fixora.ticket.dto.TicketActivityResponse;
+import com.fixora.ticket.entity.TicketActivity;
+
 import java.util.List;
 
 @Service
@@ -34,16 +37,21 @@ public class ManagerMaintenanceTicketService {
 
     private final MaintenanceNotificationRepository notificationRepository;
 
+    // Ticket activity service
+    private final TicketActivityService ticketActivityService;
+
     public ManagerMaintenanceTicketService(
             MaintenanceTicketRepository ticketRepository,
             TechnicianAssignmentRepository assignmentRepository,
             TechnicianProfileRepository profileRepository,
-            MaintenanceNotificationRepository notificationRepository) {
+            MaintenanceNotificationRepository notificationRepository,
+            TicketActivityService ticketActivityService) {
 
         this.ticketRepository = ticketRepository;
         this.assignmentRepository = assignmentRepository;
         this.profileRepository = profileRepository;
         this.notificationRepository = notificationRepository;
+        this.ticketActivityService = ticketActivityService;
     }
 
     // -----------------------------------------
@@ -188,6 +196,17 @@ public class ManagerMaintenanceTicketService {
         MaintenanceTicket savedTicket =
                 ticketRepository.save(ticket);
 
+        // Record ticket activity.
+
+        ticketActivityService.recordActivity(
+                savedTicket,
+                manager,
+                "Assigned technician: "
+                        + technician.getFirstName()
+                        + " "
+                        + technician.getLastName()
+        );
+
         // Notify technician.
 
         MaintenanceNotification notification =
@@ -239,6 +258,28 @@ public class ManagerMaintenanceTicketService {
 
         return ticket;
     }
+
+// -----------------------------------------
+// MANAGER: VIEW TICKET ACTIVITY HISTORY
+// -----------------------------------------
+
+@Transactional(readOnly = true)
+public List<TicketActivityResponse> getTicketHistory(
+        User manager,
+        Long ticketId) {
+
+    requireManager(manager);
+
+    // Verify that this ticket belongs to this manager.
+    getManagerTicket(manager, ticketId);
+
+    return ticketActivityService
+            .getTicketActivities(ticketId)
+            .stream()
+            .map(TicketActivityResponse::new)
+            .toList();
+}
+
 
     // -----------------------------------------
     // MANAGER ROLE VALIDATION

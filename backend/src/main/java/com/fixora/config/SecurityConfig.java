@@ -1,3 +1,4 @@
+
 package com.fixora.config;
 
 import com.fixora.security.JwtAuthenticationFilter;
@@ -28,14 +29,17 @@ public class SecurityConfig {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
-    // CORS Configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
+        // Allow Vite frontend ports
         configuration.setAllowedOrigins(
-                Arrays.asList("http://localhost:5173")
+                Arrays.asList(
+                        "http://localhost:5173",
+                        "http://localhost:5174"
+                )
         );
 
         configuration.setAllowedMethods(
@@ -72,7 +76,6 @@ public class SecurityConfig {
             throws Exception {
 
         http
-
             .cors(cors ->
                     cors.configurationSource(corsConfigurationSource())
             )
@@ -81,29 +84,21 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // Public endpoints
                 .requestMatchers(
-
                     "/api/auth/register",
                     "/api/auth/login",
                     "/api/auth/register/manager",
                     "/api/auth/register/resident",
                     "/api/auth/register/technician",
-                    // Resident registration catalogue
                     "/api/public/properties",
                     "/api/public/properties/**"
-                    
-                    
-
                 ).permitAll()
 
-                // CORS preflight
                 .requestMatchers(
                         org.springframework.http.HttpMethod.OPTIONS,
                         "/**"
                 ).permitAll()
 
-                // Other endpoints require authentication
                 .anyRequest().authenticated()
             )
 

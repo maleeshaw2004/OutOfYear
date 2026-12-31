@@ -1,3 +1,4 @@
+
 package com.fixora.ticket.service;
 
 import com.fixora.entity.Role;
@@ -41,6 +42,9 @@ public class MaintenanceTicketService {
     private final ManagerPropertyRepository managerPropertyRepository;
     private final UnitRepository unitRepository;
 
+    // Ticket activity service
+    private final TicketActivityService ticketActivityService;
+
     @Value("${fixora.upload.ticket-dir:uploads/maintenance-tickets}")
     private String uploadDirectory;
 
@@ -49,13 +53,15 @@ public class MaintenanceTicketService {
             MaintenanceNotificationRepository notificationRepository,
             ResidentPropertyRepository residentPropertyRepository,
             ManagerPropertyRepository managerPropertyRepository,
-            UnitRepository unitRepository) {
+            UnitRepository unitRepository,
+            TicketActivityService ticketActivityService) {
 
         this.ticketRepository = ticketRepository;
         this.notificationRepository = notificationRepository;
         this.residentPropertyRepository = residentPropertyRepository;
         this.managerPropertyRepository = managerPropertyRepository;
         this.unitRepository = unitRepository;
+        this.ticketActivityService = ticketActivityService;
     }
 
     @Transactional
@@ -134,8 +140,6 @@ public class MaintenanceTicketService {
             );
         }
 
-        // Use the manager linked to this property.
-        // If multiple managers are linked, the first association is used.
         User manager = managerProperties.get(0).getManager();
 
         // Save uploaded photo.
@@ -208,6 +212,14 @@ public class MaintenanceTicketService {
 
         MaintenanceTicket savedTicket =
                 ticketRepository.save(ticket);
+
+        // Record ticket activity.
+
+        ticketActivityService.recordActivity(
+                savedTicket,
+                resident,
+                "Reported the issue"
+        );
 
         // Create manager notification.
 

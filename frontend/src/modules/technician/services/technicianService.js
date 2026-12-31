@@ -91,3 +91,13 @@ export const rejectMaintenanceTicket = async (
 
     return response.data;
 };
+
+// Get maintenance ticket activity history
+export const getTechnicianTicketHistory = async (ticketId) => {
+
+    const response = await api.get(
+        `/technician/maintenance-tickets/${ticketId}/history`
+    );
+
+    return response.data;
+};
