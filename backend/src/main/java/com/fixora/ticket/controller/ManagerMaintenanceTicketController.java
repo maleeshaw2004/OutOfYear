@@ -1,16 +1,15 @@
+
 package com.fixora.ticket.controller;
 
-import com.fixora.dto.TechnicianOptionResponse;
 import com.fixora.entity.User;
 
 import com.fixora.ticket.dto.AssignableTechnicianResponse;
 import com.fixora.ticket.dto.MaintenanceTicketResponse;
+import com.fixora.ticket.dto.TicketActivityResponse;
 
 import com.fixora.ticket.service.ManagerMaintenanceTicketService;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
-
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -70,6 +69,21 @@ public class ManagerMaintenanceTicketController {
                 manager,
                 ticketId,
                 technicianId
+        );
+    }
+
+    // Manager: View ticket activity history
+
+    @GetMapping("/{ticketId}/history")
+    public List<TicketActivityResponse> getTicketHistory(
+            Authentication authentication,
+            @PathVariable Long ticketId) {
+
+        User manager = (User) authentication.getPrincipal();
+
+        return ticketService.getTicketHistory(
+                manager,
+                ticketId
         );
     }
 }

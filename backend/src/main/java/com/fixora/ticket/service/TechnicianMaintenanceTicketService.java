@@ -1,7 +1,10 @@
+
 package com.fixora.ticket.service;
 
 import com.fixora.entity.Role;
 import com.fixora.entity.User;
+
+import com.fixora.ticket.dto.TicketActivityResponse;
 
 import com.fixora.ticket.dto.MaintenanceTicketResponse;
 import com.fixora.ticket.entity.MaintenanceNotification;
@@ -20,13 +23,16 @@ public class TechnicianMaintenanceTicketService {
 
     private final MaintenanceTicketRepository ticketRepository;
     private final MaintenanceNotificationRepository notificationRepository;
+    private final TicketActivityService ticketActivityService;
 
     public TechnicianMaintenanceTicketService(
             MaintenanceTicketRepository ticketRepository,
-            MaintenanceNotificationRepository notificationRepository) {
+            MaintenanceNotificationRepository notificationRepository,
+            TicketActivityService ticketActivityService) {
 
         this.ticketRepository = ticketRepository;
         this.notificationRepository = notificationRepository;
+        this.ticketActivityService = ticketActivityService;
     }
 
     // Technician: View assigned maintenance tickets
@@ -42,6 +48,41 @@ public class TechnicianMaintenanceTicketService {
                 .map(MaintenanceTicketResponse::new)
                 .toList();
     }
+
+
+    // Technician: View ticket activity history
+
+    @Transactional(readOnly = true)
+    public List<TicketActivityResponse> getTicketHistory(
+            User technician,
+            Long ticketId) {
+
+        requireTechnician(technician);
+
+        MaintenanceTicket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Maintenance ticket not found."
+                        )
+                );
+
+        // Verify that this ticket belongs to the technician.
+
+        if (ticket.getTechnician() == null
+                || !ticket.getTechnician().getId().equals(technician.getId())) {
+
+            throw new IllegalArgumentException(
+                    "You are not assigned to this maintenance ticket."
+            );
+        }
+
+        return ticketActivityService
+                .getTicketActivities(ticketId)
+                .stream()
+                .map(TicketActivityResponse::new)
+                .toList();
+    }
+
 
     // Technician: Update ticket status
 
@@ -104,6 +145,19 @@ public class TechnicianMaintenanceTicketService {
         ticket.setTicketStatus(newStatus);
 
         MaintenanceTicket savedTicket = ticketRepository.save(ticket);
+
+        // Record ticket activity.
+
+        String activityDescription =
+                "IN_PROGRESS".equals(newStatus)
+                        ? "Started maintenance"
+                        : "Completed maintenance";
+
+        ticketActivityService.recordActivity(
+                savedTicket,
+                technician,
+                activityDescription
+        );
 
         // Notify manager when ticket status changes.
 
@@ -223,6 +277,14 @@ public class TechnicianMaintenanceTicketService {
 
         MaintenanceTicket savedTicket =
                 ticketRepository.save(ticket);
+
+        // Record rejection activity.
+
+        ticketActivityService.recordActivity(
+                savedTicket,
+                technician,
+                "Rejected ticket: " + rejectionReason
+        );
 
         // Notify manager.
 

@@ -1,3 +1,4 @@
+
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
@@ -41,7 +42,7 @@ function ManagerSidebar({ activePage, pendingCount = 0 }) {
                     }`
                 }
             >
-                <span className="manager-nav-icon">▦</span>
+                <span className="manager-nav-icon">◈</span>
                 <span>Overview</span>
             </NavLink>
 
@@ -101,6 +102,18 @@ function ManagerSidebar({ activePage, pendingCount = 0 }) {
             >
                 <span className="manager-nav-icon">🛠</span>
                 <span>Maintenance Tickets</span>
+            </NavLink>
+
+            {/* Ticket History */}
+
+            <NavLink
+                to="/manager/ticket-history"
+                className={({ isActive }) =>
+                    `manager-nav-item ${isActive ? "active" : ""}`
+                }
+            >
+                <span className="manager-nav-icon">◷</span>
+                <span>Ticket History</span>
             </NavLink>
 
             <div className="manager-sidebar-bottom">

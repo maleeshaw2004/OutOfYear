@@ -61,7 +61,7 @@ function ManagerRegister() {
             };
 
             await axios.post(
-                "http://localhost:8080/api/auth/register/manager",
+                "http://localhost:8082/api/auth/register/manager",
                 registrationData
             );
 

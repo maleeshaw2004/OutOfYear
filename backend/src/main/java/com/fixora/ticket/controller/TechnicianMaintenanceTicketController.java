@@ -2,6 +2,8 @@ package com.fixora.ticket.controller;
 
 import com.fixora.entity.User;
 
+import com.fixora.ticket.dto.TicketActivityResponse;
+
 import com.fixora.ticket.dto.MaintenanceTicketResponse;
 import com.fixora.ticket.service.TechnicianMaintenanceTicketService;
 
@@ -74,4 +76,21 @@ public class TechnicianMaintenanceTicketController {
                 rejectionReason
         );
     }
+
+  
+    // Technician: View ticket activity history
+
+    @GetMapping("/{ticketId}/history")
+    public List<TicketActivityResponse> getTicketHistory(
+            Authentication authentication,
+            @PathVariable Long ticketId) {
+
+        User technician = (User) authentication.getPrincipal();
+
+        return ticketService.getTicketHistory(
+                technician,
+                ticketId
+        );
+    }
+
 }

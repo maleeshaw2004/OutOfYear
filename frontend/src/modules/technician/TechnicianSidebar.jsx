@@ -140,12 +140,28 @@ function TechnicianSidebar({ pendingCount = 0 }) {
                     }`
                 }
             >
+               
+                
 
                 <span>⚒</span>
 
                 Maintenance Tickets
 
             </NavLink>
+
+            {/* TICKET HISTORY */}
+
+<NavLink
+    to="/technician/ticket-history"
+    className={({ isActive }) =>
+        `technician-nav-item ${
+            isActive && !isDashboard ? "active" : ""
+        }`
+    }
+>
+    <span>◷</span>
+    Ticket History
+</NavLink>
 
 
             {/* PROFILE AND LOGOUT */}
